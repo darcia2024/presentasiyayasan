@@ -761,23 +761,31 @@ function barisAkun(a, idSaya) {
     (AKSI_PER_STATUS[a.status] || []).forEach(([aksi, label, kelas]) => {
       const tombol = buatEl('button', kelas, label);
       tombol.type = 'button';
-      tombol.addEventListener('click', () => jalankan(async () => {
-        let alasan = '';
+      const putuskan = async (alasan) => {
+        await putuskanAkun(a.id, aksi, alasan);
+        playTone(620, 'sine', 0.1, 0.06);
+        showToast(`${a.nama}: ${NAMA_STATUS_AKUN[aksiKeStatus(aksi)] || 'diperbarui'}.`);
+        await render();
+      };
+      tombol.addEventListener('click', () => {
         if (PERLU_ALASAN.has(aksi)) {
-          alasan = (window.prompt(`Alasan ${label.toLowerCase()} akun ${a.nama}? (ditampilkan ke pemilik akun)`) || '').trim();
-          if (!alasan) return;
-          if (alasan.length < 3) throw new Error('Alasan minimal 3 karakter.');
+          formAlasanDiBaris(aksiWrap, {
+            judul: `Alasan ${label.toLowerCase()} (dibaca ${a.nama})`,
+            tombol: label,
+            minimal: 3,
+            onKirim: putuskan,
+          });
+          return;
         }
-        tombol.disabled = true;
-        try {
-          await putuskanAkun(a.id, aksi, alasan);
-          playTone(620, 'sine', 0.1, 0.06);
-          showToast(`${a.nama}: ${NAMA_STATUS_AKUN[aksiKeStatus(aksi)] || 'diperbarui'}.`);
-          await render();
-        } finally {
-          tombol.disabled = false;
-        }
-      }, 'Gagal memperbarui status akun.'));
+        jalankan(async () => {
+          tombol.disabled = true;
+          try {
+            await putuskan('');
+          } finally {
+            tombol.disabled = false;
+          }
+        }, 'Gagal memperbarui status akun.');
+      });
       aksiWrap.appendChild(tombol);
     });
   }
@@ -1121,6 +1129,56 @@ async function renderAktivitas(body) {
 /* ========================================================= IZIN MATERI GURU */
 
 /**
+ * Isian alasan DI DALAM baris, menggantikan window.prompt (1 Des 2026).
+ * Tombol-tombol di `wadah` diganti sementara oleh kotak alasan + Kirim +
+ * Batal; Batal mengembalikan tombol semula. Pop-up bawaan peramban dulu
+ * menutupi barisnya sendiri — Umi tidak lagi melihat SIAPA yang ditolak
+ * sambil menulis alasannya — dan di HP tampil sebagai kotak kecil kaku.
+ *
+ * @param {HTMLElement} wadah
+ * @param {{judul:string, tombol:string, minimal?:number, onKirim:(alasan:string)=>Promise<void>}} opsi
+ */
+function formAlasanDiBaris(wadah, { judul, tombol, minimal = 0, onKirim }) {
+  const asli = [...wadah.childNodes];
+  const form = buatEl('div', 'panel-alasan');
+  const label = buatEl('label', 'panel-alasan-label', judul);
+  const isian = document.createElement('textarea');
+  isian.className = 'studio-input';
+  isian.rows = 2;
+  isian.maxLength = 300;
+  label.appendChild(isian);
+  const baris = buatEl('div', 'panel-alasan-aksi');
+  const btnKirim = buatEl('button', 'studio-btn-danger', tombol);
+  btnKirim.type = 'button';
+  const btnBatal = buatEl('button', 'studio-btn-text', 'Batal');
+  btnBatal.type = 'button';
+  baris.append(btnKirim, btnBatal);
+  form.append(label, baris);
+
+  btnBatal.addEventListener('click', () => wadah.replaceChildren(...asli));
+  btnKirim.addEventListener('click', () => jalankan(async () => {
+    const alasan = isian.value.trim();
+    if (alasan.length < minimal) {
+      showToast(`Tuliskan alasannya (minimal ${minimal} karakter).`);
+      isian.focus();
+      return;
+    }
+    btnKirim.disabled = true;
+    try {
+      await onKirim(alasan);
+    } finally {
+      btnKirim.disabled = false;
+    }
+  }, 'Gagal menyimpan.'));
+  isian.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') wadah.replaceChildren(...asli);
+  });
+
+  wadah.replaceChildren(form);
+  isian.focus();
+}
+
+/**
  * Pemilih tanggal berakhir opsional di samping tombol Setujui (1 Des 2026).
  * Dulu lewat window.prompt yang meminta Umi MENGETIK "TTTT-BB-HH" —
  * gampang salah, dan tidak ada kalender. Kosong = tanpa batas.
@@ -1173,14 +1231,15 @@ async function bagianPermintaanIzin(body) {
     }, 'Gagal menyetujui permintaan.'));
     const btnTolak = buatEl('button', 'studio-btn-secondary', 'Tolak');
     btnTolak.type = 'button';
-    btnTolak.addEventListener('click', () => jalankan(async () => {
-      const alasan = window.prompt('Alasan penolakan (dibaca gurunya):', '');
-      if (alasan === null) return;
-      btnTolak.disabled = true;
-      await putuskanPermintaanIzin(p.id, 'tolak', null, alasan.trim());
-      showToast('Permintaan ditolak.');
-      render();
-    }, 'Gagal menolak permintaan.'));
+    btnTolak.addEventListener('click', () => formAlasanDiBaris(aksi, {
+      judul: `Alasan penolakan (opsional, dibaca ${p.akun?.nama || 'gurunya'})`,
+      tombol: 'Tolak',
+      onKirim: async (alasan) => {
+        await putuskanPermintaanIzin(p.id, 'tolak', null, alasan);
+        showToast('Permintaan ditolak.');
+        render();
+      },
+    }));
     aksi.append(tanggal.wrap, btnSetuju, btnTolak);
     item.appendChild(aksi);
     list.appendChild(item);
@@ -1599,16 +1658,15 @@ async function bagianPermintaanKelas(body) {
     );
     const btnTolak = buatEl('button', 'studio-btn-secondary', 'Tolak');
     btnTolak.type = 'button';
-    btnTolak.addEventListener('click', () =>
-      jalankan(async () => {
-        const alasan = window.prompt('Alasan penolakan (dibaca santri/walinya):', '');
-        if (alasan === null) return;
-        btnTolak.disabled = true;
-        await putuskanPermintaanKelas(p.id, 'tolak', null, alasan.trim());
+    btnTolak.addEventListener('click', () => formAlasanDiBaris(aksi, {
+      judul: `Alasan penolakan (opsional, dibaca ${p.santri?.nama || 'santri'} & walinya)`,
+      tombol: 'Tolak',
+      onKirim: async (alasan) => {
+        await putuskanPermintaanKelas(p.id, 'tolak', null, alasan);
         showToast('Permintaan ditolak.');
         render();
-      }, 'Gagal menolak permintaan.'),
-    );
+      },
+    }));
     aksi.append(tanggal.wrap, btnSetuju, btnTolak);
     item.appendChild(aksi);
     list.appendChild(item);

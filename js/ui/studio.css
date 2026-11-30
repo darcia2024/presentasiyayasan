@@ -1675,3 +1675,25 @@ a.dy-aksi { text-decoration: none; }
   .kelas-saya-isi { padding: 12px 16px 24px; }
   .kelas-saya-isi .studio-form { padding: 16px; }
 }
+
+/* Isian alasan di dalam baris (menggantikan window.prompt, 1 Des 2026). */
+.panel-alasan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, 100%);
+}
+.panel-alasan-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.panel-alasan-label textarea { resize: vertical; min-height: 64px; }
+.panel-alasan-aksi { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 900px) {
+  .panel-alasan { width: 100%; }
+  .panel-alasan-aksi > button { flex: 1 1 auto; }
+}

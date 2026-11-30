@@ -129,6 +129,7 @@
      ====================================================================== */
   var deferredInstall = null;
   var INSTALL_DISMISS_KEY = 'perisa.install.dismissed';
+  var INSTALL_SESI_KEY = 'perisa.install.tampil';
 
   function isStandalone() {
     return window.matchMedia('(display-mode: standalone)').matches ||
@@ -146,11 +147,30 @@
       e.preventDefault();
       deferredInstall = e;
       var dismissed = false;
-      try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (_) {}
-      if (!dismissed && isMobile()) {
+      var sudahTampil = false;
+      try {
+        dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1';
+        sudahTampil = sessionStorage.getItem(INSTALL_SESI_KEY) === '1';
+      } catch (_) {}
+      // Audit kenyamanan 1 Des 2026: kartu ini dulu muncul di SETIAP muat
+      // halaman dan menetap di atas tab bar, menutupi tombol & isi bagian
+      // bawah layar sampai ditutup. Sekarang paling sekali per sesi, dan
+      // menyingkir sendiri setelah beberapa detik atau begitu pengguna
+      // menggulir / pindah layar. Tombol "Pasang" tetap ada di menu.
+      if (!dismissed && !sudahTampil && isMobile()) {
         setTimeout(function () {
           var card = $('mInstallCard');
-          if (card) card.classList.add('show');
+          if (!card || body.classList.contains('auth-gate-open')) return;
+          card.classList.add('show');
+          try { sessionStorage.setItem(INSTALL_SESI_KEY, '1'); } catch (_) {}
+          var sembunyikan = function () {
+            card.classList.remove('show');
+            window.removeEventListener('scroll', sembunyikan);
+            document.removeEventListener('perisa:pindah-layar', sembunyikan);
+          };
+          setTimeout(sembunyikan, 12000);
+          window.addEventListener('scroll', sembunyikan, { passive: true, once: true });
+          document.addEventListener('perisa:pindah-layar', sembunyikan, { once: true });
         }, 2600);
       }
     });
@@ -849,6 +869,7 @@
       var key = PrototypeApp.ruteBerlaku ? PrototypeApp.ruteBerlaku(viewName) : (viewName || 'beranda');
       baseSwitch.call(null, key);
       currentView = key;
+      document.dispatchEvent(new CustomEvent('perisa:pindah-layar', { detail: key }));
 
       if (isMobile()) {
         paintLargeTitle(key);
