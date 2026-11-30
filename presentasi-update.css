@@ -266,6 +266,11 @@ h3 { font-size: var(--ukuran-3); line-height: 1.25; }
 }
 /* Label di bawah bila sorotan dekat tepi atas gambar. */
 .sorot--bawah::before { bottom: auto; top: calc(100% + 10px); }
+/* Label di kanan cincin bila atas & bawahnya berisi tulisan penting. */
+.sorot.sorot--kanan::before { bottom: auto; right: auto; top: 50%; left: calc(100% + 12px); transform: translateY(-50%); }
+@media (max-width: 560px) {
+  .sorot.sorot--kanan::before { top: auto; left: auto; right: 0; bottom: calc(100% + 8px / var(--zoom, 1)); transform: none; }
+}
 
 /* ------------------------------------------------------------ pembuka */
 .pembuka {
