@@ -58,18 +58,18 @@
 
   <!-- Token warna (Fase 0 desain ulang): satu-satunya sumber warna, WAJIB
        dimuat sebelum semua CSS lain — lihat tools/token-warna.js. -->
-  <link rel="stylesheet" href="tokens.css?v=e41aa7fa">
+  <link rel="stylesheet" href="tokens.css?v=b4377e2e">
   <!-- Core App Stylesheet -->
-  <link rel="stylesheet" href="prototype.css?v=b82e01b1">
+  <link rel="stylesheet" href="prototype.css?v=e3e7868e">
   <!-- Fase 1: Gerbang Login -->
-  <link rel="stylesheet" href="js/ui/auth.css?v=8f72fe09">
+  <link rel="stylesheet" href="js/ui/auth.css?v=234f5ebb">
   <!-- Fase 2: Studio Kurikulum -->
   <link rel="stylesheet" href="js/ui/studio.css?v=40c4a072">
   <!-- Native Mobile / PWA Layer -->
   <link rel="stylesheet" href="prototype-mobile.css?v=24545f83">
   <!-- Tema /pitch (Fase 2-3 desain ulang): HARUS terakhir. Hanya menimpa rupa
        — latar, garis, sudut, huruf — bukan tata letak. -->
-  <link rel="stylesheet" href="tema.css?v=316abdce">
+  <link rel="stylesheet" href="tema.css?v=da1944d4">
 </head>
 <body class="tanpa-bar-demo">
 
@@ -546,14 +546,19 @@
             <div class="dropdown-account-list" id="dropdownAccountList"></div>
           </div>
 
+          <!-- Piagam & infaq urusan santri/wali; staff melihat Ganti Password saja. -->
           <div class="dropdown-quick-actions">
-            <button class="dropdown-action-btn" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.openCertificate();">
+            <button class="dropdown-action-btn khusus-santri" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.openCertificate();">
               <i class="ph ph-certificate" style="color: var(--gold-dark);"></i>
               <span>Lihat Piagam Kelulusan Santri</span>
             </button>
-            <button class="dropdown-action-btn" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.belumTersedia('Status infaq', event);">
+            <button class="dropdown-action-btn khusus-santri" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.belumTersedia('Status infaq', event);">
               <i class="ph ph-shield-check" style="color: var(--teal-primary);"></i>
               <span>Status Infaq & Verifikasi</span>
+            </button>
+            <button class="dropdown-action-btn" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.bukaGantiPin();">
+              <i class="ph ph-key" style="color: var(--teal-primary);"></i>
+              <span class="label-ganti-sandi">Ganti PIN</span>
             </button>
           </div>
         </div>

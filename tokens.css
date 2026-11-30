@@ -44,6 +44,27 @@
   src: url("vendor/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }
 
+/* Inter (OFL, lisensi di vendor/fonts/OFL-inter.txt), 30 Nov 2026: huruf teks
+   & antarmuka seluruh aplikasi — dirancang untuk layar, angka tabelnya rata.
+   Font variabel: SATU berkas untuk bobot 400-800, jadi tidak dipecah per
+   bobot seperti vendor/fonts/fonts.css (isi kelima berkasnya sama persis). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("vendor/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("vendor/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   /* ---------------------------------------------------- 1. PALET DASAR */
 
@@ -60,11 +81,16 @@
   --hutan-700: #273D35;   /* oklch(34% .032 170) */
   --hutan-600: #34403C;   /* oklch(36% .018 170)  tinta-2 */
   --hutan-500: #344740;   /* oklch(38% .028 170)  garis di atas hutan */
+  --hutan-400: #4A5652;   /* teks isi yang lebih lembut, 6,8:1 di atas kertas */
 
   /* teal — warna PERISA */
-  --teal-800: #005F52;    /* oklch(43% .085 180) */
-  --teal-700: #007465;    /* oklch(50% .095 180)  aksen */
-  --teal-600: #239382;    /* oklch(60% .10 180) */
+  /* 30 Nov 2026 ("warnanya lebih soft"): teal 600-800 diturunkan
+     kejenuhannya. Teal lama #007465 / #005F52 / #239382 terlalu menyala
+     berdampingan dengan kertas gading. Kontras teks putih di atas
+     --teal-700 tetap 4,7:1 (AA). */
+  --teal-800: #24665B;
+  --teal-700: #2E7D6F;    /* aksen */
+  --teal-600: #4A9A8B;
   --teal-500: #6DD3C0;    /* oklch(80% .10 180)   aksen di atas gelap */
   --teal-300: #B3ECDF;    /* oklch(90% .06 180) */
   --teal-200: #DEF2ED;    /* oklch(94.5% .022 178) */
@@ -74,6 +100,7 @@
   --abu-400: #7F8985;     /* oklch(62% .012 170) */
   --abu-300: #BDB7AB;     /* oklch(78% .018 85)   garis tegas */
   --abu-200: #D9D4C9;     /* oklch(87% .016 85)   garis */
+  --abu-180: #E3DED4;     /* garis lembut (30 Nov 2026) */
   --abu-150: #E7E2D9;     /* oklch(91.5% .014 85) */
   --abu-120: #EDE8DD;     /* oklch(93.2% .016 85) kertas-2 */
   --abu-100: #F5F1E9;     /* oklch(96% .012 85)   kertas */
@@ -92,7 +119,7 @@
 
   /* merah — HANYA untuk status bahaya */
   --merah-800: #861D1F;   /* oklch(41% .14 25) */
-  --merah-700: #A82D2E;   /* oklch(49% .16 25) */
+  --merah-700: #B4443F;   /* lebih redup dari #A82D2E (30 Nov 2026), 5,2:1 di atas kartu */
   --merah-300: #EDC6C2;   /* oklch(86% .045 25) */
   --merah-100: #FDE7E4;   /* oklch(94.5% .025 25) */
   --merah-50:  #FEF2EE;   /* oklch(97% .014 40) */
@@ -105,10 +132,10 @@
   --rgb-hutan-pekat: 10 24 19;
   --rgb-putih: 252 250 246;
   --rgb-hitam: 0 0 0;
-  --rgb-teal: 0 116 101;
+  --rgb-teal: 46 125 111;
   --rgb-teal-terang: 109 211 192;
   --rgb-teal-pucat: 179 236 223;
-  --rgb-bahaya: 168 45 46;
+  --rgb-bahaya: 180 68 63;
   --rgb-emas: 198 158 88;
   --rgb-emas-tua: 118 83 27;
   --rgb-emas-terang: 233 198 125;
@@ -126,8 +153,8 @@
   --permukaan-gelap-3: var(--hutan-700);
 
   /* Teks */
-  --teks-utama: var(--hutan-950);
-  --teks-isi: var(--hutan-600);
+  --teks-utama: var(--hutan-800);       /* bukan hutan-950: hitam pekat terasa keras */
+  --teks-isi: var(--hutan-400);
   --teks-redup: var(--abu-600);
   --teks-samar: var(--abu-400);
   --teks-terbalik: var(--putih);        /* di atas permukaan gelap */
@@ -135,7 +162,7 @@
   --teks-terbalik-aksen: var(--teal-500);
 
   /* Garis */
-  --garis: var(--abu-200);
+  --garis: var(--abu-180);
   --garis-lembut: var(--abu-150);
   --garis-tegas: var(--abu-300);
 
@@ -173,8 +200,10 @@
   --status-info-lembut: var(--aksen-lembut);
 
   /* Tombol tindakan netral (Perlu Perhatian, aksi baris) */
-  --tindakan: var(--hutan-900);
-  --tindakan-hover: var(--aksen);
+  /* Sejak 30 Nov 2026 teal, bukan hutan-900 yang nyaris hitam: deretan
+     tombol hitam di Perlu Perhatian terasa terlalu keras. */
+  --tindakan: var(--aksen);
+  --tindakan-hover: var(--aksen-hover);
 
   /* Bayangan. Gaya /pitch: batas dibuat garis 1px, bayangan nyaris tak
      ada — hanya lapisan yang benar-benar melayang (modal, menu) yang
@@ -183,11 +212,13 @@
   --bayangan-2: 0 1px 2px rgb(var(--rgb-hutan) / 0.04), 0 4px 14px rgb(var(--rgb-hutan) / 0.05);
   --bayangan-3: 0 18px 44px rgb(var(--rgb-hutan) / 0.14), 0 2px 8px rgb(var(--rgb-hutan) / 0.06);
 
-  /* Tipografi: Bricolage Grotesque untuk judul halaman & angka besar, Plus
-     Jakarta Sans untuk sisanya. */
-  --font-judul: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Tipografi (30 Nov 2026, permintaan "lebih profesional"): Plus Jakarta
+     Sans untuk judul halaman & angka besar, Inter untuk teks & antarmuka.
+     Bricolage Grotesque sebelumnya terlalu "gaya" untuk aplikasi yayasan;
+     berkasnya tetap ada untuk /pitch. */
+  --font-judul: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --judul-bobot: 700;
-  --judul-spasi: -0.02em;
+  --judul-spasi: -0.025em;
 
   /* Warna milik pihak lain — sengaja di luar palet */
   --merek-powerpoint: #C43E1C;

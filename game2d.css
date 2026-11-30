@@ -9,7 +9,7 @@
 :root {
   --hw-radius-kartu: 16px;
   --hw-radius-kontrol: 10px;
-  --hw-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --hw-font: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --hw-font-arab: "Amiri", "Traditional Arabic", serif;
 }
 

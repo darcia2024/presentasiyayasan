@@ -108,7 +108,8 @@ const SHELL_ASSETS = [
   '/prototype-mobile.css',
   /* Tema /pitch: tanpa ini aplikasi luring tampil dengan rupa lama. */
   '/tema.css',
-  '/vendor/fonts/bricolage-grotesque-latin.woff2',
+  /* Inter = huruf teks seluruh aplikasi sejak 30 Nov 2026 (satu berkas variabel). */
+  '/vendor/fonts/inter-latin.woff2',
   '/prototype-mobile.js',
   /* Pengganti onclick sebaris (CSP tanpa 'unsafe-inline'). Tanpa precache,
      seluruh tombol mati saat aplikasi dibuka luring. */
@@ -182,8 +183,7 @@ const SHELL_ASSETS = [
   '/vendor/phosphor/Phosphor.woff2',
   '/vendor/fonts/fonts.css',
   '/vendor/fonts/amiri-400-arabic.woff2',
-  '/vendor/fonts/plus-jakarta-sans-400-latin.woff2',
-  '/vendor/fonts/plus-jakarta-sans-600-latin.woff2',
+  /* Plus Jakarta Sans tinggal dipakai judul (bobot 700). */
   '/vendor/fonts/plus-jakarta-sans-700-latin.woff2',
   '/manifest.webmanifest',
   '/offline.html',

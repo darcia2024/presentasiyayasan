@@ -1,7 +1,7 @@
 /* ==========================================================================
    PERISA AZHARIYAH — Ikon Phosphor (subset)
    DIHASILKAN OTOMATIS oleh tools/build-icons.js. Jangan disunting tangan.
-   Berisi 122 ikon dari 1530 yang tersedia.
+   Berisi 125 ikon dari 1530 yang tersedia.
    Menambah ikon di markup cukup dijalankan ulang lewat `npm run stamp`.
    ========================================================================== */
 
@@ -43,7 +43,6 @@
 .ph.ph-arrow-left:before { content: "\e058"; }
 .ph.ph-arrow-right:before { content: "\e06c"; }
 .ph.ph-arrows-clockwise:before { content: "\e094"; }
-.ph.ph-arrows-counter-clockwise:before { content: "\e096"; }
 .ph.ph-arrows-out:before { content: "\e0a2"; }
 .ph.ph-bell:before { content: "\e0ce"; }
 .ph.ph-bell-simple:before { content: "\e0d0"; }
@@ -83,6 +82,7 @@
 .ph.ph-device-mobile:before { content: "\e1e0"; }
 .ph.ph-devices:before { content: "\eba4"; }
 .ph.ph-download-simple:before { content: "\e20c"; }
+.ph.ph-envelope-simple:before { content: "\e218"; }
 .ph.ph-eye:before { content: "\e220"; }
 .ph.ph-eye-slash:before { content: "\e224"; }
 .ph.ph-file-arrow-down:before { content: "\e232"; }
@@ -102,8 +102,10 @@
 .ph.ph-hand-coins:before { content: "\ea8c"; }
 .ph.ph-hand-heart:before { content: "\e810"; }
 .ph.ph-handshake:before { content: "\e582"; }
+.ph.ph-hourglass-medium:before { content: "\e2b8"; }
 .ph.ph-image:before { content: "\e2ca"; }
 .ph.ph-info:before { content: "\e2ce"; }
+.ph.ph-key:before { content: "\e2d6"; }
 .ph.ph-list:before { content: "\e2f0"; }
 .ph.ph-list-bullets:before { content: "\e2f2"; }
 .ph.ph-list-checks:before { content: "\eadc"; }
@@ -117,12 +119,14 @@
 .ph.ph-microsoft-powerpoint-logo:before { content: "\eace"; }
 .ph.ph-note-pencil:before { content: "\e34c"; }
 .ph.ph-pause:before { content: "\e39e"; }
+.ph.ph-pause-circle:before { content: "\e3a0"; }
 .ph.ph-pencil-simple:before { content: "\e3b4"; }
 .ph.ph-pencil-simple-line:before { content: "\ebc6"; }
 .ph.ph-play:before { content: "\e3d0"; }
 .ph.ph-play-circle:before { content: "\e3d2"; }
 .ph.ph-plus:before { content: "\e3d4"; }
 .ph.ph-presentation-chart:before { content: "\e656"; }
+.ph.ph-prohibit:before { content: "\e3de"; }
 .ph.ph-projector-screen:before { content: "\e658"; }
 .ph.ph-qr-code:before { content: "\e3e6"; }
 .ph.ph-quotes:before { content: "\e660"; }
@@ -154,7 +158,6 @@
 .ph.ph-user-plus:before { content: "\e4d0"; }
 .ph.ph-users-three:before { content: "\e68e"; }
 .ph.ph-warning-circle:before { content: "\e4e2"; }
-.ph.ph-waveform:before { content: "\e802"; }
 .ph.ph-whatsapp-logo:before { content: "\e5d0"; }
 .ph.ph-wifi-high:before { content: "\e4ea"; }
 .ph.ph-wifi-slash:before { content: "\e4f2"; }

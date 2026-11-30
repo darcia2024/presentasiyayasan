@@ -22,7 +22,7 @@
   --pg-teal: #17a58f;
   --pg-teal-tua: #0f7d6c;
   --pg-bayang: 0 4px 0 var(--pg-tinta);
-  --pg-font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --pg-font: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
   --pg-font-arab: "Amiri", "Traditional Arabic", serif;
 }
 

@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-c65f4fe1';
+const SW_VERSION   = 'perisa-v1.1.0-1c1ec1cb';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -20,11 +20,11 @@ const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/tokens.css?v=e41aa7fa',
-  '/prototype.css?v=b82e01b1',
+  '/tokens.css?v=b4377e2e',
+  '/prototype.css?v=e3e7868e',
   '/prototype-mobile.css?v=24545f83',
-  '/tema.css?v=316abdce',
-  '/vendor/fonts/bricolage-grotesque-latin.woff2',
+  '/tema.css?v=da1944d4',
+  '/vendor/fonts/inter-latin.woff2',
   '/prototype-mobile.js?v=f26535e1',
   '/js/aksi-klik.js?v=c3dbd164',
   '/js/app.js?v=c722eb51',
@@ -41,7 +41,7 @@ const SHELL_ASSETS = [
   '/js/config.js',
   '/js/core/supabase-client.js',
   '/js/ui/auth.js',
-  '/js/ui/auth.css?v=8f72fe09',
+  '/js/ui/auth.css?v=234f5ebb',
   '/vendor/supabase/supabase-js.2.114.0.min.js',
   '/js/core/curriculum-client.js',
   '/js/core/csv.js',
@@ -74,8 +74,6 @@ const SHELL_ASSETS = [
   '/vendor/phosphor/Phosphor.woff2',
   '/vendor/fonts/fonts.css',
   '/vendor/fonts/amiri-400-arabic.woff2',
-  '/vendor/fonts/plus-jakarta-sans-400-latin.woff2',
-  '/vendor/fonts/plus-jakarta-sans-600-latin.woff2',
   '/vendor/fonts/plus-jakarta-sans-700-latin.woff2',
   '/manifest.webmanifest',
   '/offline.html',
