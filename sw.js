@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-837206e7';
+const SW_VERSION   = 'perisa-v1.1.0-9c8b52e0';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -21,8 +21,8 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/tokens.css?v=b4377e2e',
-  '/prototype.css?v=7fe7db91',
-  '/prototype-mobile.css?v=24545f83',
+  '/prototype.css?v=6a6e5788',
+  '/prototype-mobile.css?v=aedb7a1a',
   '/tema.css?v=89c9cab0',
   '/vendor/fonts/inter-latin.woff2',
   '/prototype-mobile.js?v=6c2e03fa',
@@ -38,7 +38,6 @@ const SHELL_ASSETS = [
   '/js/core/kelas-client.js',
   '/js/ui/pdf-aman.js',
   '/js/core/log-akses.js',
-  '/js/core/watermark.js',
   '/js/ui/gerbang-ketentuan.js',
   '/js/ui/course.js',
   '/js/ui/library.js',
@@ -53,7 +52,7 @@ const SHELL_ASSETS = [
   '/js/core/csv.js',
   '/js/core/content-loader.js',
   '/js/ui/studio.js',
-  '/js/ui/studio.css?v=5b89221d',
+  '/js/ui/studio.css?v=8d93f90d',
   '/js/ui/mufrodat-cards.js',
   '/js/core/video-client.js',
   '/js/ui/video-player.js',

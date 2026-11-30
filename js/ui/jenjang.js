@@ -36,10 +36,8 @@ import { upgradePapanPeringkat } from './papan-peringkat.js';
 import { muatBeranda } from './beranda.js';
 import { muatSertifikatSantri } from './sertifikat-santri.js';
 import { bacaSesi } from '../core/supabase-client.js';
-import { ikon, kosongkan } from '../core/html.js';
 import { pasangKotakPpt, bersihkanKotakPpt } from './ppt-kotak.js';
 import { catatBukaMateri } from '../core/log-akses.js';
-import { teksWatermark } from '../core/watermark.js';
 
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
 const NAMA_PERAN_STAFF = { pengajar: 'Pengajar', pengurus: 'Super Admin', superadmin: 'Super Admin' };
@@ -168,15 +166,6 @@ export function terapkanIdentitasAsli(identitas) {
   setText('mDrawerUserSub', identitas.subtitel);
   setText('mDrawerAvatar', identitas.inisial);
   setText('mobileUserAvatarTag', identitas.inisial);
-
-  // Watermark video memuat nama santri yang sedang menonton. Dibangun
-  // sebagai simpul DOM, bukan innerHTML — nama datang dari basis data.
-  const watermark = document.querySelector('.ref-video-watermark');
-  if (watermark) {
-    kosongkan(watermark);
-    watermark.appendChild(ikon('ph-shield-check'));
-    watermark.appendChild(document.createTextNode(` ${teksWatermark() || identitas.nama} • Hak Cipta PERISA Azhariyah`));
-  }
 
   // Sapaan di Beranda.
   const depan = (identitas.nama || '').trim().split(/\s+/)[0] || '';

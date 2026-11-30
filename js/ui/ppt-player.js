@@ -16,7 +16,6 @@
  * data (penjaga pola di tests/unit/xss-sweep.test.mjs).
  */
 
-import { teksWatermark } from '../core/watermark.js';
 import { normalkanLinkEmbed } from '../core/onedrive.js';
 import { showToast } from '../core/feedback.js';
 
@@ -92,22 +91,8 @@ export function bukaPemutarPpt({ judul, url }) {
   bingkai.referrerPolicy = 'no-referrer-when-downgrade';
   bingkai.addEventListener('load', () => memuat.remove());
 
-  // Nama penonton di pojok, sama seperti watermark video. Tidak bisa
-  // mencegah siapa pun memotret layar, tapi membuat tangkapan layar yang
-  // tersebar bisa ditelusuri ke akun asalnya.
-  // Tahap 3: teks yang sama dengan video & PDF — nama, email, tanggal.
-  const identitas = teksWatermark();
+  // Watermark nama penonton dihapus 1 Des 2026 atas permintaan pemilik.
   panggung.append(memuat, bingkai);
-  if (identitas) {
-    const tanda = el('div', 'ppt-player-watermark', `${identitas} • PERISA Azhariyah`);
-    tanda.setAttribute('aria-hidden', 'true');
-    // Lapisan tipis berulang di atas slide: tangkapan layar bagian mana pun
-    // tetap membawa identitasnya, bukan hanya pojok yang mudah dipotong.
-    const ubin = el('div', 'ppt-player-ubin');
-    ubin.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 24; i += 1) ubin.appendChild(el('span', null, identitas));
-    panggung.append(ubin, tanda);
-  }
 
   const kaki = el(
     'div',

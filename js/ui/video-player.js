@@ -2,9 +2,8 @@
  * PERISA AZHARIYAH — Pemutar Video Terproteksi (Fase 3)
  *
  * Menyisipkan elemen <video> sungguhan ke dalam kotak peraga yang sudah ada
- * (.ref-video-player-box), menyembunyikan judul/tombol peraga, tapi
- * MEMBIARKAN watermark mengambang (.ref-video-watermark) tetap di atas —
- * itu elemennya sendiri sudah z-index tinggi, tidak perlu disentuh.
+ * (.ref-video-player-box) dan menyembunyikan judul/tombol peraga.
+ * Watermark nama penonton dihapus 1 Des 2026 atas permintaan pemilik.
  *
  * URL video TIDAK PERNAH disimpan lebih lama dari masa berlakunya — begitu
  * signed URL kedaluwarsa, video tidak diminta ulang otomatis (santri perlu
@@ -14,8 +13,6 @@
  */
 
 import { mintaUrlVideo } from '../core/video-client.js';
-import { ikon, kosongkan } from '../core/html.js';
-import { teksWatermark } from '../core/watermark.js';
 
 const ID_VIDEO = 'realVideoPlayer';
 
@@ -25,29 +22,7 @@ function elemenPeraga() {
     judul: document.getElementById('currentVideoArabic'),
     subjudul: document.getElementById('currentVideoSubtitle'),
     tombolPlay: document.querySelector('.center-glass-play'),
-    watermark: document.querySelector('.ref-video-watermark'),
   };
-}
-
-function perbaruiWatermark(watermarkEl) {
-  if (!watermarkEl) return;
-  // Tahap 3: teks yang sama dengan PPT & PDF — nama (+ anak), email, tanggal.
-  const teks = teksWatermark();
-  if (!teks) return;
-
-  // AUDIT 10 Sep 2026 (S4): sebelum ini nama santri + nama wali ditempel
-  // MENTAH ke innerHTML. Keduanya diketik pengurus lewat Panel Pengurus dan
-  // hanya di-.trim() di Edge Function, jadi seorang santri bernama
-  // `<img src=x onerror=...>` akan menjalankan skrip di peramban walinya
-  // setiap kali video dibuka. js/core/html.js dibuat 5 Sep persis untuk
-  // menutup kelas bug ini — satu pemanggil ini terlewat.
-  //
-  // Sekarang dibangun sebagai simpul DOM: tidak ada string HTML yang
-  // dirangkai, jadi tidak ada yang perlu diloloskan dan tidak ada yang
-  // bisa terlewat lagi di sini.
-  kosongkan(watermarkEl);
-  watermarkEl.appendChild(ikon('ph-shield-check'));
-  watermarkEl.appendChild(document.createTextNode(` ${teks} • Hak Cipta PERISA Azhariyah`));
 }
 
 /**
@@ -59,7 +34,7 @@ function perbaruiWatermark(watermarkEl) {
  * @returns {Promise<boolean>} true kalau video sungguhan berhasil tampil.
  */
 export async function tampilkanVideoPelajaran(pelajaranId) {
-  const { box, judul, subjudul, tombolPlay, watermark } = elemenPeraga();
+  const { box, judul, subjudul, tombolPlay } = elemenPeraga();
   if (!box) return false;
 
   const hasil = await mintaUrlVideo(pelajaranId);
@@ -84,13 +59,10 @@ export async function tampilkanVideoPelajaran(pelajaranId) {
   video.src = hasil.url;
   video.style.display = 'block';
 
-  // Sembunyikan dekorasi peraga (judul, tombol play tengah) — watermark
-  // TIDAK disembunyikan, sengaja tetap di atas video sungguhan.
+  // Sembunyikan dekorasi peraga (judul, tombol play tengah).
   if (judul) judul.style.display = 'none';
   if (subjudul) subjudul.style.display = 'none';
   if (tombolPlay) tombolPlay.style.display = 'none';
-
-  perbaruiWatermark(watermark);
 
   // Video berhenti otomatis begitu URL bertanda tangan kedaluwarsa —
   // daripada terus memutar berkas yang "seharusnya" sudah tidak bisa

@@ -1054,8 +1054,7 @@ async function renderAktivitas(body) {
   rowHeader.appendChild(buatEl('h3', 'studio-h3', 'Pembukaan materi'));
   body.appendChild(rowHeader);
   const ket = buatEl('div', 'studio-field-hint',
-    'Setiap kali dokumen PDF, pelajaran, video, atau PPT dibuka, tercatat di sini (300 terakhir). '
-    + 'Dokumen PDF juga diberi watermark nama dan email pembukanya.');
+    'Setiap kali dokumen PDF, pelajaran, video, atau PPT dibuka, tercatat di sini (300 terakhir).');
   ket.style.marginBottom = '12px';
   body.appendChild(ket);
 

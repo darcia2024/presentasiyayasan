@@ -7,10 +7,9 @@
  * empat kartu peraga yang terlihat seperti dokumen resmi yayasan.
  *
  * Pembaca PDF (Tahap 3, 30 Nov 2026): js/ui/pdf-aman.js — halaman digambar
- * ke canvas dengan watermark nama + email pembuka, tanpa tombol unduh/cetak;
- * URL berkasnya berumur pendek dari Edge Function buka-dokumen yang juga
- * mencatat log. Screenshot tetap mungkin — tetapi setiap salinan membawa
- * identitas akun yang membukanya.
+ * ke canvas, tanpa tombol unduh/cetak; URL berkasnya berumur pendek dari
+ * Edge Function buka-dokumen yang juga mencatat log. (Watermark nama +
+ * email dihapus 1 Des 2026 atas permintaan pemilik.)
  */
 
 import { getSupabaseClient, SUPABASE_TERKONFIGURASI, pesanGalatJaringan } from '../core/supabase-client.js';
@@ -141,7 +140,7 @@ async function bukaDokumenAsli(d) {
 
   // Tahap 3 (30 Nov 2026): tidak ada lagi <iframe> ke URL publik. Edge
   // Function buka-dokumen memeriksa akses, mencatat log, dan memberi URL
-  // berumur pendek; penampil menggambar halaman dengan watermark akun.
+  // berumur pendek; penampil menggambar halaman ke canvas.
   try {
     const client = getSupabaseClient();
     const { data, error } = await client.functions.invoke('buka-dokumen', { body: { dokumen_id: d.id } });

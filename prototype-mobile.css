@@ -1320,18 +1320,6 @@
     text-align: center !important;
   }
 
-  .ref-video-watermark {
-    font-size: 8.5px !important;
-    padding: 4px 9px !important;
-    top: 10px !important;
-    left: 10px !important;
-    right: auto !important;
-    max-width: calc(100% - 20px) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-
   #currentVideoArabic {
     font-size: 21px !important;
     line-height: 1.6 !important;

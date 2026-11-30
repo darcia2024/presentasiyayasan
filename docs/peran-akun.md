@@ -53,10 +53,10 @@ video/PPT/kuis/dokumen semuanya memakainya.
 
 - **PDF** disimpan di bucket privat `kurikulum-dokumen`. Satu-satunya jalan
   membacanya adalah Edge Function `buka-dokumen`: periksa akses → catat log →
-  URL berumur 90 detik. Penampilnya menggambar halaman dengan **watermark
-  nama, email, dan waktu** di dalam gambarnya, tanpa tombol unduh/cetak.
-- **Video & PPT** diberi watermark yang sama (nama, email, tanggal); PPT
-  mendapat lapisan watermark berulang di atas slide.
+  URL berumur 90 detik. Penampilnya menggambar halaman ke canvas, tanpa
+  tombol unduh/cetak.
+- **Tanpa watermark** (sejak 1 Des 2026, atas permintaan pemilik): PDF,
+  video, dan PPT tampil bersih. Pelacakan bergantung pada log akses.
 - **Log akses**: setiap pembukaan dokumen, pelajaran, video, dan PPT tercatat
   (`log_akses_materi`). Umi membacanya di **Panel → Aktivitas**, bersama
   jejak tindakan (persetujuan, izin, permintaan kelas).

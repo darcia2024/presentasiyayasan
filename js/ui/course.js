@@ -2,7 +2,7 @@
  * PERISA AZHARIYAH — Pemutar Materi & Sub-Tab Modul
  *
  * CATATAN FASE 3: pemutar video di sini masih peraga. Video sungguhan memakai
- * URL bertanda tangan berumur pendek dan watermark nama santri yang bergerak.
+ * URL bertanda tangan berumur pendek.
  * CATATAN FASE 4: XP kuis dihitung di server, bukan di sini.
  */
 
@@ -27,7 +27,7 @@ export function togglePlayVideo() {
     playTone(400, 'sine', 0.08, 0.06);
   } else {
     playIcon.className = 'ph ph-pause';
-    showToast('Memutar video pembelajaran terlindungi watermark...');
+    showToast('Memutar video pembelajaran...');
     playTone(600, 'sine', 0.1, 0.06);
   }
 }

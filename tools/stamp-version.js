@@ -129,7 +129,6 @@ const SHELL_ASSETS = [
      dokumen PDF dibuka. */
   '/js/ui/pdf-aman.js',
   '/js/core/log-akses.js',
-  '/js/core/watermark.js',
   '/js/ui/gerbang-ketentuan.js',
   '/js/ui/course.js',
   '/js/ui/library.js',

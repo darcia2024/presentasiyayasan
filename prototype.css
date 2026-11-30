@@ -472,28 +472,6 @@ html, body {
   position: relative;
 }
 
-.ref-video-watermark {
-  position: absolute;
-  background: rgb(var(--rgb-hitam) / 0.72);
-  border: 1px solid rgb(var(--rgb-teal-terang) / 0.5);
-  color: var(--teks-terbalik-redup);
-  padding: 5px 12px;
-  border-radius: var(--radius-xs);
-  font-size: 11px;
-  font-weight: 700;
-  z-index: 10;
-  pointer-events: none;
-  animation: floatWatermark 12s infinite ease-in-out;
-}
-
-@keyframes floatWatermark {
-  0%   { top: 16px; left: 16px; }
-  25%  { top: 16px; left: calc(100% - 250px); }
-  50%  { top: calc(100% - 40px); left: calc(100% - 250px); }
-  75%  { top: calc(100% - 40px); left: 16px; }
-  100% { top: 16px; left: 16px; }
-}
-
 .center-glass-play {
   width: 72px;
   height: 72px;
@@ -2392,13 +2370,6 @@ html, body {
     height: 100% !important;
     padding: 10px !important;
     box-sizing: border-box !important;
-  }
-
-  .ref-video-watermark {
-    font-size: 8px !important;
-    padding: 2px 6px !important;
-    top: 6px !important;
-    left: 6px !important;
   }
 
   #currentVideoArabic {
