@@ -23,6 +23,10 @@
     {
       "source": "/tutorial",
       "destination": "/tutorial.html"
+    },
+    {
+      "source": "/presentasi-update",
+      "destination": "/presentasi-update.html"
     }
   ],
   "headers": [

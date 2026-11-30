@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cara Kerja PERISA</title>
+<meta name="description" content="Presentasi cara kerja website PERISA untuk Umi Elly: akun, izin materi, kelas, dan perlindungan materi.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F1E9">
+<link rel="icon" href="icons/icon-192.png">
+<!-- Presentasi untuk Umi Elly (1 Des 2026). Setiap gambar adalah tangkapan
+     layar UI ASLI dari mode demo, dengan DATA CONTOH fiktif. Satu layar per
+     gagasan; tombol panah / spasi / PageDown berpindah layar (js/presentasi.js),
+     tanpa skrip tetap bisa digulir biasa. -->
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="presentasi-update.css">
+<script src="js/presentasi.js" defer></script>
+</head>
+<body>
+
+<a class="lompat" href="#prinsip">Lompat ke isi</a>
+
+<header class="kepala">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="#atas" aria-label="Ke layar pertama">
+      <img src="logo-perisa-emblem.png" alt="" width="32" height="32">
+      <span>PERISA</span>
+    </a>
+    <a class="tombol tombol--garis" href="/">Buka aplikasi</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1 ========================================================== -->
+  <section class="layar layar--pembuka" id="atas" aria-labelledby="j-atas">
+    <div class="wadah pembuka">
+      <div class="pembuka-teks">
+        <h1 id="j-atas">Materi yayasan, atas izin Umi.</h1>
+        <p class="pengantar">Begini cara kerja website PERISA mulai besok.</p>
+        <div class="aksi">
+          <a class="tombol tombol--utama" href="#prinsip">Mulai</a>
+          <a class="tombol tombol--garis" href="/tutorial">Panduan lengkap</a>
+        </div>
+      </div>
+      <ol class="rantai" aria-label="Alur materi">
+        <li class="mata mata--umi">
+          <span class="mata-nama">Umi Elly</span>
+          <span class="mata-ket">pemilik materi</span>
+        </li>
+        <li class="mata">
+          <span class="segel">dikonfirmasi Umi</span>
+          <span class="mata-nama">Guru</span>
+          <span class="mata-ket">mengajarkan materi</span>
+        </li>
+        <li class="mata">
+          <span class="segel">dikonfirmasi Umi</span>
+          <span class="mata-nama">Santri &amp; wali</span>
+          <span class="mata-ket">belajar di kelas</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2 ========================================================== -->
+  <section class="layar" id="prinsip" aria-labelledby="j-prinsip">
+    <div class="wadah dua-kolom">
+      <div class="teks">
+        <h2 id="j-prinsip">Umi mengajar guru, guru mengajar murid.</h2>
+        <p>Tidak ada materi yang terbuka otomatis. Guru harus diizinkan Umi untuk setiap modul, dan santri harus masuk kelas yang disetujui Umi.</p>
+        <p>Setiap orang punya akun sendiri dan masuk dengan email, jadi setiap tindakan bisa ditelusuri ke orangnya.</p>
+      </div>
+      <ul class="peran" aria-label="Jenis akun">
+        <li><b>Super Admin</b><span>Umi Elly. Menyetujui, memberi izin, mengawasi.</span></li>
+        <li><b>Guru</b><span>Mendaftar sendiri, meminta akses modul.</span></li>
+        <li><b>Santri</b><span>Mendaftar sendiri, meminta masuk kelas.</span></li>
+        <li><b>Wali</b><span>Orang tua santri SD, mewakili ananda.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 ========================================================== -->
+  <section class="layar" id="akun" aria-labelledby="j-akun">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-akun"><span class="no">1.</span> Orang mendaftar, Umi menyetujui.</h2>
+        <p>Akun baru berstatus menunggu dan belum bisa membuka apa pun. Umi menekan <b>Setujui</b> atau <b>Tolak</b> dengan alasan. Akun bermasalah bisa ditangguhkan seketika.</p>
+        <p class="lokasi">Panel → Akun &amp; Persetujuan</p>
+      </div>
+      <figure class="tangkap">
+        <img src="presentasi-assets/panel-akun.png" width="1440" height="900" alt="Tab Akun dan Persetujuan di Panel: daftar pendaftaran menunggu dengan tombol Setujui dan Tolak.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 ========================================================== -->
+  <section class="layar" id="guru" aria-labelledby="j-guru">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-guru"><span class="no">2.</span> Guru meminta akses modul.</h2>
+        <p>Guru melihat judul setiap modul, tetapi isinya tertutup. Ia menekan <b>Minta Akses</b> pada modul yang akan diajarkan, lalu menunggu konfirmasi Umi.</p>
+        <p class="lokasi">Dashboard Guru → Akses Materi</p>
+      </div>
+      <figure class="tangkap tangkap--bawah">
+        <img src="presentasi-assets/akses-materi-guru.png" width="1440" height="900" loading="lazy" alt="Dashboard Guru bagian Akses Materi: satu modul sudah diizinkan, satu lagi menunggu konfirmasi Umi.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 ========================================================== -->
+  <section class="layar" id="izin" aria-labelledby="j-izin">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-izin">Umi mengizinkan, dan bisa mencabutnya.</h2>
+        <p><b>Akses materi</b> berarti boleh membuka dan mengajarkan. <b>Publikasi</b> berarti boleh menyusun dan menerbitkan. Izin bisa diberi tanggal berakhir, dan tombol <b>Cabut</b> menutupnya seketika.</p>
+        <p class="lokasi">Panel → Guru → Izin Materi</p>
+      </div>
+      <figure class="tangkap">
+        <img src="presentasi-assets/izin-guru.png" width="1440" height="900" loading="lazy" alt="Halaman Izin Materi seorang guru: daftar izin aktif dengan tombol Cabut dan formulir memberi izin baru.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 ========================================================== -->
+  <section class="layar" id="kelas" aria-labelledby="j-kelas">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-kelas"><span class="no">3.</span> Kelas menentukan materi santri.</h2>
+        <ol class="urut">
+          <li>Buat kelas dan pilih pengajarnya.</li>
+          <li>Buka <b>Materi Kelas</b>, centang modulnya.</li>
+          <li>Centang <b>Terima permintaan masuk</b>.</li>
+        </ol>
+        <p class="lokasi">Panel → Kelas</p>
+      </div>
+      <figure class="tangkap">
+        <img src="presentasi-assets/materi-kelas.png" width="1440" height="900" loading="lazy" alt="Halaman Materi Kelas: daftar modul sejenjang dengan kotak centang, dua sudah dicentang.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 ========================================================== -->
+  <section class="layar" id="santri" aria-labelledby="j-santri">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-santri"><span class="no">4.</span> Santri meminta masuk kelas.</h2>
+        <p>Dari menu <b>Kelas Saya</b>, santri atau walinya menekan <b>Minta Masuk</b>. Setelah Umi menyetujui di Panel → Kelas, materi kelas itu langsung terbuka.</p>
+        <p class="lokasi">Kelas Saya → Minta Masuk</p>
+      </div>
+      <figure class="tangkap">
+        <img src="presentasi-assets/kelas-saya.png" width="1440" height="900" loading="lazy" alt="Halaman Kelas Saya milik wali: kelas tiap anak dan tombol Minta Masuk ke kelas lain.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8 ========================================================== -->
+  <section class="layar layar--gelap" id="kunci" aria-labelledby="j-kunci">
+    <div class="wadah kunci">
+      <h2 id="j-kunci">Tidak ada materi yang terbuka tanpa persetujuan Umi.</h2>
+      <dl class="tiga-tempat">
+        <div><dt>Akun baru</dt><dd>Panel → Akun &amp; Persetujuan</dd></div>
+        <div><dt>Akses guru</dt><dd>Panel → Guru</dd></div>
+        <div><dt>Santri masuk kelas</dt><dd>Panel → Kelas</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 9 ========================================================== -->
+  <section class="layar" id="watermark" aria-labelledby="j-watermark">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-watermark">Setiap salinan membawa nama pembukanya.</h2>
+        <p>PDF, video, dan PPT ditandai nama, email, dan tanggal orang yang membukanya. PDF dibaca di dalam aplikasi, tanpa tombol unduh atau cetak.</p>
+      </div>
+      <figure class="tangkap tangkap--dekat" style="--zoom: 1.4;">
+        <img src="presentasi-assets/pdf-watermark.png" width="1440" height="900" loading="lazy" alt="Pembaca PDF di aplikasi: halaman silabus dengan watermark nama, email, dan tanggal pembaca berulang miring di seluruh halaman.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10 ========================================================= -->
+  <section class="layar" id="aktivitas" aria-labelledby="j-aktivitas">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-aktivitas">Umi melihat siapa membuka apa.</h2>
+        <p>Setiap pembukaan dokumen, pelajaran, video, dan PPT tercatat. Ketik nama orang atau judul materi untuk mencarinya. Di bawahnya ada jejak setiap persetujuan dan izin.</p>
+        <p class="lokasi">Panel → Aktivitas</p>
+      </div>
+      <figure class="tangkap">
+        <img src="presentasi-assets/aktivitas.png" width="1440" height="900" loading="lazy" alt="Tab Aktivitas: daftar pembukaan materi berisi nama, judul materi, jenis, dan waktu, dengan kolom pencarian.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 11 ========================================================= -->
+  <section class="layar" id="ketentuan" aria-labelledby="j-ketentuan">
+    <div class="wadah dua-kolom dua-kolom--gambar">
+      <div class="teks">
+        <h2 id="j-ketentuan">Umi menulis aturannya, semua wajib setuju.</h2>
+        <p>Saat Umi menerbitkan versi baru ketentuan materi, setiap guru, santri, dan wali melihat layar ini sebelum bisa memakai aplikasi lagi.</p>
+        <p class="catatan">Teks yang terpasang sekarang masih draf. Perlu teks final dari Umi.</p>
+        <p class="lokasi">Panel → Akun &amp; Persetujuan → Ketentuan</p>
+      </div>
+      <figure class="tangkap tangkap--dekat" style="--zoom: 1.75;">
+        <img src="presentasi-assets/gerbang-ketentuan.png" width="1440" height="900" loading="lazy" alt="Layar ketentuan penggunaan materi dengan kotak centang persetujuan dan tombol Setuju dan Lanjutkan.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 12 ========================================================= -->
+  <section class="layar layar--lembut" id="harian" aria-labelledby="j-harian">
+    <div class="wadah dua-kolom">
+      <div class="teks">
+        <h2 id="j-harian">Lima menit setiap hari.</h2>
+        <p>Semua dimulai dari tombol Aksi Cepat di Panel → Ringkasan. Setiap keputusan bisa diubah lagi; tidak ada yang terhapus.</p>
+      </div>
+      <ol class="harian">
+        <li><b>Setujui Akun Baru</b><span>pendaftaran guru, santri, wali</span></li>
+        <li><b>Konfirmasi Akses Guru</b><span>permintaan akses modul</span></li>
+        <li><b>Atur Kelas</b><span>permintaan masuk kelas</span></li>
+        <li><b>Aktivitas</b><span>sesekali, siapa membuka apa</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 13 ========================================================= -->
+  <section class="layar" id="batas" aria-labelledby="j-batas">
+    <div class="wadah">
+      <h2 id="j-batas">Yang perlu Umi ketahui.</h2>
+      <div class="tiga">
+        <div class="kotak"><h3>Foto layar</h3><p>Tidak bisa dicegah sepenuhnya oleh aplikasi mana pun. Watermark membuatnya bisa ditelusuri.</p></div>
+        <div class="kotak"><h3>Link PPT OneDrive</h3><p>Terbuka bagi siapa pun yang memegang link-nya. Materi rahasia sebaiknya diunggah sebagai PDF.</p></div>
+        <div class="kotak"><h3>Lupa password</h3><p>Belum bisa lewat email. Sementara dibantu pengembang.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 ========================================================= -->
+  <section class="layar layar--gelap" id="mulai" aria-labelledby="j-mulai">
+    <div class="wadah dua-kolom">
+      <div class="teks">
+        <h2 id="j-mulai">Mulai besok.</h2>
+        <div class="aksi">
+          <a class="tombol tombol--terang" href="/">Buka aplikasi</a>
+          <a class="tombol tombol--garis-terang" href="/tutorial">Panduan untuk guru &amp; wali</a>
+        </div>
+      </div>
+      <ol class="urut urut--terang">
+        <li>Siapkan kelas, pengajar, dan materinya.</li>
+        <li>Terbitkan teks ketentuan final.</li>
+        <li>Bagikan link aplikasi dan panduannya.</li>
+        <li>Setujui pendaftaran yang masuk.</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="kaki">
+  <div class="wadah">
+    <p>Gambar adalah tampilan asli aplikasi dengan data contoh, bukan data santri sungguhan.</p>
+  </div>
+</footer>
+
+</body>
+</html>
