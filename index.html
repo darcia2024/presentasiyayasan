@@ -411,6 +411,12 @@
             <span>Kurikulum Bahasa Arab</span>
           </a>
         </li>
+        <li class="khusus-santri">
+          <a class="ref-nav-item" data-view="kelas-saya" data-onclick="PrototypeApp.switchMainView('kelas-saya'); PrototypeApp.toggleMobileDrawer();">
+            <i class="ph ph-chalkboard"></i>
+            <span>Kelas Saya</span>
+          </a>
+        </li>
         <li>
           <ul class="ref-nav-sub is-open" id="drawerModulList"></ul>
         </li>
@@ -633,6 +639,13 @@
           <a class="ref-nav-item" id="nav-kurikulum" data-onclick="PrototypeApp.switchMainView('kurikulum')">
             <i class="ph ph-graduation-cap"></i>
             <span>Kurikulum Bahasa Arab</span>
+          </a>
+        </li>
+        <!-- Tahap 2 (30 Nov 2026): materi terbuka lewat kelas yang disetujui Super Admin. -->
+        <li class="khusus-santri">
+          <a class="ref-nav-item" id="nav-kelas-saya" data-onclick="PrototypeApp.switchMainView('kelas-saya')">
+            <i class="ph ph-chalkboard"></i>
+            <span>Kelas Saya</span>
           </a>
         </li>
         <li id="navMateriGroup">
@@ -1128,6 +1141,12 @@
            bawahnya, jadi "Dashboard Guru" tertulis dua kali. -->
       <div id="viewGuruDashboard" style="display: none; width: 100%;">
         <div id="guruDashboardBody"></div>
+      </div>
+
+      <!-- Tahap 2 (30 Nov 2026): kelas santri & permintaan masuk kelas.
+           Dirender js/ui/kelas-saya.js. -->
+      <div id="viewKelasSaya" style="display: none; width: 100%;">
+        <div id="kelasSayaBody"></div>
       </div>
 
       <!-- Fase 2: dirender sepenuhnya oleh js/ui/studio.js — lihat berkas

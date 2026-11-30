@@ -17,6 +17,7 @@ import { bukaPengurusPanel, setelTabPanelBerikutnya } from './pengurus-panel.js'
 import { bukaGuruDashboard } from './guru-dashboard.js';
 import { bukaDashboardYayasan } from './dashboard-yayasan.js';
 import { fiturTerkunci } from './fase.js';
+import { bukaKelasSaya } from './kelas-saya.js';
 
 const ALL_VIEWS = [
   'viewDashboardYayasan',
@@ -26,7 +27,8 @@ const ALL_VIEWS = [
   'viewCoursePlayer',
   'viewModulPdf',
   'viewAdminPanel',
-  'viewStudioKurikulum'
+  'viewStudioKurikulum',
+  'viewKelasSaya'
 ];
 
 /** Peta rute: id tampilan, id menu sidebar, remah roti, pesan, dan nada. */
@@ -88,6 +90,13 @@ const ROUTES = {
     crumb: ['Yayasan PERISA', 'Studio Kurikulum', 'Susun Modul & Mufrodat'],
     toast: 'Membuka Studio Kurikulum',
     tone: 560
+  },
+  'kelas-saya': {
+    view: 'viewKelasSaya',
+    nav: 'nav-kelas-saya',
+    crumb: ['Portal Utama', 'Belajar', 'Kelas Saya'],
+    toast: 'Membuka Kelas Saya',
+    tone: 520
   }
 };
 
@@ -186,6 +195,9 @@ export function switchMainView(viewName) {
     // Async, sengaja tidak ditunggu — angkanya menyusul mengisi tempat
     // yang sudah bertuliskan "—", bukan menahan perpindahan layar.
     muatBeranda();
+  }
+  if (viewName === 'kelas-saya') {
+    bukaKelasSaya();
   }
   if (viewName === 'modul-pdf') {
     // Sama: gantikan kartu peraga dengan dokumen asli begitu ada yang

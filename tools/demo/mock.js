@@ -160,6 +160,23 @@
     { id: 'a-lama1', jenis: 'guru', nama: 'Ustaz Ridwan', email: 'ridwan@contoh.id', nomor_wa: null, status: 'ditangguhkan', alasan_status: 'Membagikan materi ke grup luar kelas.', setuju_ketentuan_versi: 1, catatan_daftar: {}, dibuat_at: TS(-30) },
   ]);
 
+  // Tahap 2 (30 Nov 2026): izin guru, materi per kelas, permintaan masuk kelas.
+  kelas.forEach(function (k, i) { k.terbuka = i === 0; k.deskripsi = null; });
+  var izin = [
+    { id: 'iz1', akun_id: 'st-nadia', jenis: 'akses_materi', sasaran_tipe: 'jenjang', sasaran_jenjang: 'sd', sasaran_modul_id: null, berlaku_sampai: null, diberikan_at: TS(-20), dicabut_at: null, catatan: 'Pemberian awal Tahap 2' },
+    { id: 'iz2', akun_id: 'st-nadia', jenis: 'publikasi', sasaran_tipe: 'modul', sasaran_jenjang: null, sasaran_modul_id: 'm3', berlaku_sampai: HARI(60), diberikan_at: TS(-5), dicabut_at: null, catatan: 'Menyusun modul Warna' },
+    { id: 'iz3', akun_id: 'st-nadia', jenis: 'publikasi', sasaran_tipe: 'semua', sasaran_jenjang: null, sasaran_modul_id: null, berlaku_sampai: null, diberikan_at: TS(-40), dicabut_at: TS(-20), catatan: null },
+  ];
+  var kelasMateri = [
+    { kelas_id: kelas[0].id, modul_id: 'm1' }, { kelas_id: kelas[0].id, modul_id: 'm2' },
+  ];
+  var permintaanKelas = [
+    { id: 'pk1', santri_id: 's13', kelas_id: kelas[0].id, status: 'menunggu', catatan: null, berlaku_sampai: null, dibuat_at: TS(-1), diputuskan_at: null,
+      santri: { id: 's13', nama: 'Umar Fadhil', jenjang: 'sd', kelas_id: null }, kelas: { id: kelas[0].id, nama: kelas[0].nama, jenjang: 'sd' } },
+    { id: 'pk2', santri_id: 's14', kelas_id: kelas[0].id, status: 'menunggu', catatan: null, berlaku_sampai: null, dibuat_at: TS(0, 3), diputuskan_at: null,
+      santri: { id: 's14', nama: 'Ilham Maulana', jenjang: 'sd', kelas_id: null }, kelas: { id: kelas[0].id, nama: kelas[0].nama, jenjang: 'sd' } },
+  ];
+
   var SESI = {
     admin: { id: 'st-umi', nama: 'Umi Elly', akun_jenis: 'staff', staff_peran: 'superadmin' },
     guru: { id: 'st-nadia', nama: 'Ustazah Nadia', akun_jenis: 'staff', staff_peran: 'pengajar' },
@@ -196,6 +213,9 @@
     // RLS tiruan akun: Super Admin melihat semua, selain itu hanya dirinya.
     akun: peran === 'admin' ? akun : akun.filter(function (a) { return a.id === SESI[peran].id; }),
     ketentuan_versi: [{ versi: 1, judul: 'Ketentuan Penggunaan Materi PERISA Azhariyah', isi: 'Materi hanya untuk akun yang diizinkan.' }],
+    izin: peran === 'admin' ? izin : izin.filter(function (i) { return i.akun_id === SESI[peran].id; }),
+    kelas_materi: kelasMateri,
+    permintaan_kelas: peran === 'admin' ? permintaanKelas : [],
   };
 
   var cocok = function (nilai, ekspr) {

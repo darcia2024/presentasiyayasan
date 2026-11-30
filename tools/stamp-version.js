@@ -121,6 +121,9 @@ const SHELL_ASSETS = [
   '/js/ui/jenjang.js',
   '/js/ui/beranda.js',
   '/js/ui/router.js',
+  /* Tahap 2 (30 Nov 2026) — diimpor router.js, jadi wajib ikut precache. */
+  '/js/ui/kelas-saya.js',
+  '/js/core/kelas-client.js',
   '/js/ui/course.js',
   '/js/ui/library.js',
   '/js/ui/shell.js',

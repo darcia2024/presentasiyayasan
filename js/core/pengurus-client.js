@@ -322,13 +322,121 @@ export async function daftarKelas() {
   const client = getSupabaseClient();
   const { data, error } = await client
     .from('kelas')
-    .select('id, nama, jenjang, tahun_ajaran, pengajar_id')
+    .select('id, nama, jenjang, tahun_ajaran, pengajar_id, terbuka')
     .order('nama');
   if (error) {
     console.error('[pengurus-client] gagal memuat kelas:', error.message);
     return [];
   }
   return data || [];
+}
+
+/* ------------------------------------- IZIN & MATERI KELAS (Tahap 2, 30 Nov 2026) */
+
+/** Pesan galat RPC (raise exception) apa adanya — sudah berbahasa Indonesia. */
+function galatRpc(error, cadangan) {
+  return new Error(error?.message || pesanGalatJaringan(error) || cadangan);
+}
+
+/** Semua izin satu guru (aktif maupun sudah dicabut/kedaluwarsa), terbaru dulu. */
+export async function daftarIzinGuru(akunId) {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('izin')
+    .select('id, jenis, sasaran_tipe, sasaran_jenjang, sasaran_modul_id, berlaku_sampai, diberikan_at, dicabut_at, catatan')
+    .eq('akun_id', akunId)
+    .order('diberikan_at', { ascending: false });
+  if (error) throw galatRpc(error, 'Gagal memuat izin.');
+  return data || [];
+}
+
+/**
+ * @param {{akunId:string, jenis:'akses_materi'|'publikasi', tipe:'semua'|'jenjang'|'modul',
+ *          jenjang?:string, modulId?:string, sampai?:string|null, catatan?:string}} p
+ */
+export async function beriIzin(p) {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('beri_izin', {
+    p_akun: p.akunId,
+    p_jenis: p.jenis,
+    p_tipe: p.tipe,
+    p_jenjang: p.tipe === 'jenjang' ? p.jenjang : null,
+    p_modul: p.tipe === 'modul' ? p.modulId : null,
+    p_sampai: p.sampai || null,
+    p_catatan: p.catatan || null,
+  });
+  if (error) throw galatRpc(error, 'Gagal memberi izin.');
+  return data;
+}
+
+export async function cabutIzin(izinId) {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('cabut_izin', { p_izin: izinId });
+  if (error) throw galatRpc(error, 'Gagal mencabut izin.');
+  return data;
+}
+
+/** Daftar modul (semua status) untuk pemilih izin & materi kelas. */
+export async function daftarModulRingkas() {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('modul')
+    .select('id, jenjang, tahap, kode, judul, status')
+    .order('jenjang')
+    .order('tahap')
+    .order('urutan');
+  if (error) throw galatRpc(error, 'Gagal memuat modul.');
+  return data || [];
+}
+
+/** modul_id yang terhubung ke satu kelas. */
+export async function daftarMateriKelas(kelasId) {
+  const client = getSupabaseClient();
+  const { data, error } = await client.from('kelas_materi').select('modul_id').eq('kelas_id', kelasId);
+  if (error) throw galatRpc(error, 'Gagal memuat materi kelas.');
+  return (data || []).map((r) => r.modul_id);
+}
+
+/** Hubungkan (aktif=true) atau lepaskan modul dari kelas. */
+export async function aturMateriKelas(kelasId, modulId, aktif) {
+  const client = getSupabaseClient();
+  const q = aktif
+    ? client.from('kelas_materi').insert({ kelas_id: kelasId, modul_id: modulId })
+    : client.from('kelas_materi').delete().eq('kelas_id', kelasId).eq('modul_id', modulId);
+  const { error } = await q;
+  if (error && error.code !== '23505') throw galatRpc(error, 'Gagal mengubah materi kelas.');
+}
+
+/** Buka/tutup kelas untuk permintaan masuk dari santri/wali. */
+export async function aturKelasTerbuka(kelasId, terbuka) {
+  const client = getSupabaseClient();
+  const { data, error } = await client.from('kelas').update({ terbuka }).eq('id', kelasId).select('id, terbuka');
+  if (error) throw galatRpc(error, 'Gagal mengubah kelas.');
+  if (!data?.length) throw new Error('Perubahan tidak tersimpan — kemungkinan izin ditolak.');
+  return data[0];
+}
+
+/** Permintaan masuk kelas, beserta nama santri & kelasnya. */
+export async function daftarPermintaanKelas(status = 'menunggu') {
+  const client = getSupabaseClient();
+  let q = client
+    .from('permintaan_kelas')
+    .select('id, status, catatan, berlaku_sampai, dibuat_at, diputuskan_at, santri:santri_id(id, nama, jenjang, kelas_id), kelas:kelas_id(id, nama, jenjang)')
+    .order('dibuat_at', { ascending: true });
+  if (status) q = q.eq('status', status);
+  const { data, error } = await q;
+  if (error) throw galatRpc(error, 'Gagal memuat permintaan kelas.');
+  return data || [];
+}
+
+/** @param {'setujui'|'tolak'} aksi @param {string|null} sampai YYYY-MM-DD */
+export async function putuskanPermintaanKelas(id, aksi, sampai = null, catatan = '') {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('putuskan_permintaan_kelas', {
+    p_id: id, p_aksi: aksi, p_sampai: sampai || null, p_catatan: catatan || null,
+  });
+  if (error) throw galatRpc(error, 'Gagal memutuskan permintaan.');
+  return data;
 }
 
 export async function buatKelas({ nama, jenjang, tahunAjaran }) {

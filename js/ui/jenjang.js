@@ -223,10 +223,16 @@ function tampilkanKurikulumKosong(jenjang) {
   setText('courseDurasiTotal', '');
   setText('currentVideoArabic', '');
   setText('currentVideoSubtitle', 'Materi untuk jenjang ini belum diterbitkan');
+  // Tahap 2 (30 Nov 2026): bagi santri/wali, kosong biasanya berarti
+  // "belum masuk kelas", bukan "belum diterbitkan" — katakan jalan keluarnya.
+  const jenisAkun = bacaSesi()?.akun?.akun_jenis;
   setText(
     'aboutCourseDesc',
-    'Modul untuk jenjang ini belum diterbitkan. Super Admin menyusunnya lewat Studio Kurikulum; ' +
-      'begitu satu modul berstatus terbit, isinya langsung muncul di halaman ini.',
+    jenisAkun === 'santri' || jenisAkun === 'wali'
+      ? 'Materi terbuka lewat kelas. Kalau belum masuk kelas, buka menu "Kelas Saya" lalu minta masuk; ' +
+        'materinya muncul di sini begitu Super Admin menyetujui.'
+      : 'Belum ada modul terbit yang bisa Anda buka di jenjang ini. Super Admin menyusunnya lewat Studio Kurikulum ' +
+        'dan memberi izin materi per guru di Panel → Guru.',
   );
 
   setBreadcrumb('Kurikulum', `Bahasa Arab Jenjang ${label}`, 'Belum ada modul terbit');

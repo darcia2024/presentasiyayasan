@@ -31,6 +31,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { gerbangCors, balasJson } from '../_shared/cors.ts';
 import { bacaSesiDariHeader } from '../_shared/sesi.ts';
 import { periksaStaffAktif, KOLOM_STAFF } from '../_shared/akun-aktif.ts';
+import { bolehBukaPelajaran, PESAN_TANPA_AKSES } from '../_shared/akses-materi.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -111,6 +112,10 @@ Deno.serve(async (req) => {
     }
     if (!pelajaran.ppt_path) {
       return balasJson(hCors, { ok: false, error: 'Bab ini belum ada materi PPT-nya.' }, 404);
+    }
+    // Tahap 2: guru hanya untuk modul yang izinnya ia pegang.
+    if (!(await bolehBukaPelajaran(supabase, sesi.akunId, pelajaranId))) {
+      return balasJson(hCors, { ok: false, error: PESAN_TANPA_AKSES }, 403);
     }
 
     const { data: signed, error: errSigned } = await supabase.storage

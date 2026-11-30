@@ -25,6 +25,7 @@ import { gerbangCors, balasJson } from '../_shared/cors.ts';
 import { bacaSesiDariHeader } from '../_shared/sesi.ts';
 import { periksaSantriBolehBelajar, periksaStaffAktif, KOLOM_STAFF } from '../_shared/akun-aktif.ts';
 import { susunOpsi, pilihTargetMufrodat } from '../_shared/kuis.ts';
+import { santriBolehBukaPelajaran, PESAN_TANPA_AKSES } from '../_shared/akses-materi.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -100,17 +101,12 @@ Deno.serve(async (req) => {
     }
 
     /* ------------------------------------------------------ pelajaran & modul */
-    const { data: pelajaran, error: errPelajaran } = await supabase
-      .from('pelajaran')
-      .select('id, modul:modul_id(status)')
-      .eq('id', pelajaranId)
-      .maybeSingle();
-
-    const modulStatus = (pelajaran as unknown as { modul?: { status?: string } } | null)?.modul?.status;
-    if (errPelajaran || !pelajaran || modulStatus !== 'terbit') {
-      // Sama seperti submit-jawaban: konten yang belum terbit tidak boleh
-      // jadi sumber XP, sekalipun staff yang memintanya.
-      return balasJson(hCors, { ok: false, error: 'Pelajaran ini belum tersedia.' }, 404);
+    // Tahap 2 (30 Nov 2026): yang diperiksa SANTRINYA, bukan pemanggil —
+    // modul harus terbit DAN terhubung ke kelas santri yang masih berlaku.
+    // Konten yang belum terbit tetap tidak boleh jadi sumber XP, sekalipun
+    // staff yang memintanya.
+    if (!(await santriBolehBukaPelajaran(supabase, santriId, pelajaranId))) {
+      return balasJson(hCors, { ok: false, error: PESAN_TANPA_AKSES }, 403);
     }
 
     const { data: mufrodatList, error: errMufrodat } = await supabase

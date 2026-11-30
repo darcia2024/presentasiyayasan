@@ -14,6 +14,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { gerbangCors, balasJson } from '../_shared/cors.ts';
 import { bacaSesiDariHeader } from '../_shared/sesi.ts';
+import { bolehBukaPelajaran, PESAN_TANPA_AKSES } from '../_shared/akses-materi.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
 
     const { data: pelajaran, error: errPelajaran } = await supabase
       .from('pelajaran')
-      .select('id, video_path, modul:modul_id(status)')
+      .select('id, video_path')
       .eq('id', pelajaranId)
       .maybeSingle();
 
@@ -56,12 +57,11 @@ Deno.serve(async (req) => {
       return balasJson(hCors, { ok: false, error: 'Pelajaran ini belum punya video.' }, 404);
     }
 
-    // Wali/santri hanya boleh menonton video dari modul yang sudah TERBIT.
-    // Staff boleh menonton video di modul berstatus apa pun (perlu meninjau
-    // sebelum menerbitkan).
-    const modulTerbit = (pelajaran as unknown as { modul: { status: string } }).modul?.status === 'terbit';
-    if (!modulTerbit && sesi.akunJenis !== 'staff') {
-      return balasJson(hCors, { ok: false, error: 'Video ini belum diterbitkan.' }, 403);
+    // Tahap 2 (30 Nov 2026): keputusan sama dengan RLS — santri/wali lewat
+    // kelas (modul terbit yang terhubung ke kelasnya), guru lewat izin
+    // (draf pun boleh untuk ditinjau), Super Admin semuanya.
+    if (!(await bolehBukaPelajaran(supabase, sesi.akunId, pelajaranId))) {
+      return balasJson(hCors, { ok: false, error: PESAN_TANPA_AKSES }, 403);
     }
 
     const { data: signed, error: errSigned } = await supabase.storage

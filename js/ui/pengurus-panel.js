@@ -42,6 +42,15 @@ import {
   laporanProgresKelas,
   daftarAkun,
   putuskanAkun,
+  daftarIzinGuru,
+  beriIzin,
+  cabutIzin,
+  daftarModulRingkas,
+  daftarMateriKelas,
+  aturMateriKelas,
+  aturKelasTerbuka,
+  daftarPermintaanKelas,
+  putuskanPermintaanKelas,
 } from '../core/pengurus-client.js';
 import { terbitkanDanUnggahSertifikat, unduhBlob } from './sertifikat-admin.js';
 
@@ -822,6 +831,10 @@ async function renderGuru(body) {
     renderFormGuru(body);
     return;
   }
+  if (STATE.subLayar === 'guru-izin' && STATE.guruIzin) {
+    await renderIzinGuru(body, STATE.guruIzin);
+    return;
+  }
 
   const rowHeader = buatEl('div', 'studio-row-header');
   rowHeader.appendChild(buatEl('h3', 'studio-h3', 'Guru & Super Admin'));
@@ -907,10 +920,205 @@ async function renderGuru(body) {
     );
 
     aksi.appendChild(select);
+
+    const btnIzin = buatEl('button', 'studio-btn-secondary', 'Izin Materi');
+    btnIzin.type = 'button';
+    btnIzin.addEventListener('click', () => {
+      STATE.subLayar = 'guru-izin';
+      STATE.guruIzin = s;
+      render();
+    });
+    aksi.appendChild(btnIzin);
+
     item.appendChild(aksi);
     list.appendChild(item);
   });
   body.appendChild(list);
+}
+
+/* ========================================================= IZIN MATERI GURU */
+
+const NAMA_JENIS_IZIN = {
+  akses_materi: 'Akses materi',
+  publikasi: 'Publikasi',
+};
+
+function formatTanggalPendek(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function hariIniWib() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
+function izinMasihBerlaku(i) {
+  return !i.dicabut_at && (!i.berlaku_sampai || i.berlaku_sampai >= hariIniWib());
+}
+
+function labelCakupan(i, modulPerId) {
+  if (i.sasaran_tipe === 'semua') return 'Semua materi';
+  if (i.sasaran_tipe === 'jenjang') return `Semua materi ${NAMA_JENJANG[i.sasaran_jenjang] || i.sasaran_jenjang}`;
+  const m = modulPerId.get(i.sasaran_modul_id);
+  return m ? `Modul ${NAMA_JENJANG[m.jenjang]} ${m.kode} — ${m.judul}` : 'Satu modul (sudah dihapus)';
+}
+
+/**
+ * Izin satu guru (Tahap 2, 30 Nov 2026).
+ *
+ * Akses materi = boleh membuka & mengajarkan. Publikasi = boleh menyusun dan
+ * menerbitkan di Studio Kurikulum (sekaligus membuka). Izin yang dicabut
+ * TIDAK dihapus — tetap tampil di riwayat, supaya Umi bisa menjawab "sejak
+ * kapan guru ini tidak boleh membuka modul itu?".
+ */
+async function renderIzinGuru(body, guru) {
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', `Izin Materi — ${guru.nama}`));
+  const btnKembali = buatEl('button', 'studio-btn-text', '← Kembali ke daftar guru');
+  btnKembali.type = 'button';
+  btnKembali.addEventListener('click', () => {
+    STATE.subLayar = null;
+    STATE.guruIzin = null;
+    render();
+  });
+  rowHeader.appendChild(btnKembali);
+  body.appendChild(rowHeader);
+
+  const ket = buatEl('div', 'studio-field-hint',
+    'Akses materi: guru boleh membuka dan mengajarkan materinya. Publikasi: guru boleh menyusun, '
+    + 'mengubah, dan menerbitkan materi di Studio Kurikulum. Guru tanpa izin tidak melihat materi apa pun. '
+    + 'Izin yang dicabut berlaku seketika.');
+  ket.style.marginBottom = '16px';
+  body.appendChild(ket);
+
+  const wrapMuat = pesanMemuat();
+  body.appendChild(wrapMuat);
+  const [daftar, modul] = await Promise.all([daftarIzinGuru(guru.id), daftarModulRingkas()]);
+  body.removeChild(wrapMuat);
+  const modulPerId = new Map(modul.map((m) => [m.id, m]));
+
+  const aktif = daftar.filter(izinMasihBerlaku);
+  const riwayat = daftar.filter((i) => !izinMasihBerlaku(i));
+
+  body.appendChild(buatEl('h3', 'studio-h3', `Izin aktif (${aktif.length})`));
+  if (!aktif.length) {
+    body.appendChild(pesanKosong('Guru ini belum punya izin — ia tidak bisa membuka materi apa pun.'));
+  } else {
+    const list = buatEl('div', 'studio-list');
+    aktif.forEach((i) => {
+      const item = buatEl('div', 'studio-list-item');
+      const main = buatEl('div', 'studio-list-item-main');
+      main.appendChild(buatEl('div', 'studio-list-item-judul', `${NAMA_JENIS_IZIN[i.jenis]} • ${labelCakupan(i, modulPerId)}`));
+      main.appendChild(buatEl('div', 'studio-list-item-meta', [
+        `Diberikan ${formatTanggalPendek(i.diberikan_at)}`,
+        i.berlaku_sampai ? `berlaku sampai ${formatTanggalPendek(i.berlaku_sampai)}` : 'tanpa batas waktu',
+      ].join(' • ')));
+      if (i.catatan) main.appendChild(buatEl('div', 'studio-field-hint', i.catatan));
+      item.appendChild(main);
+
+      const aksi = buatEl('div', 'studio-list-item-aksi');
+      const btnCabut = buatEl('button', 'studio-btn-secondary', 'Cabut');
+      btnCabut.type = 'button';
+      btnCabut.addEventListener('click', () =>
+        jalankan(async () => {
+          if (!window.confirm(`Cabut izin "${NAMA_JENIS_IZIN[i.jenis]} • ${labelCakupan(i, modulPerId)}" dari ${guru.nama}? Berlaku seketika.`)) return;
+          btnCabut.disabled = true;
+          await cabutIzin(i.id);
+          showToast('Izin dicabut.');
+          render();
+        }, 'Gagal mencabut izin.'),
+      );
+      aksi.appendChild(btnCabut);
+      item.appendChild(aksi);
+      list.appendChild(item);
+    });
+    body.appendChild(list);
+  }
+
+  // ---- formulir beri izin
+  const form = buatEl('div', 'studio-form');
+  form.style.marginTop = '24px';
+  form.appendChild(buatEl('h3', 'studio-h3', 'Beri izin baru'));
+
+  const fJenis = fieldSelect('Jenis izin', [
+    { value: 'akses_materi', label: 'Akses materi — membuka & mengajarkan' },
+    { value: 'publikasi', label: 'Publikasi — menyusun & menerbitkan' },
+  ]);
+  const fTipe = fieldSelect('Cakupan', [
+    { value: 'modul', label: 'Satu modul' },
+    { value: 'jenjang', label: 'Semua modul satu jenjang' },
+    { value: 'semua', label: 'Semua materi' },
+  ]);
+  const fJenjang = fieldSelect('Jenjang', pilihanJenjang());
+  const fModul = fieldSelect('Modul', modul.map((m) => ({
+    value: m.id,
+    label: `${NAMA_JENJANG[m.jenjang]} • ${m.kode} — ${m.judul}${m.status === 'terbit' ? '' : ` (${m.status})`}`,
+  })));
+  const fSampai = fieldTeks('Berlaku sampai (opsional)', 'date', '');
+  fSampai.input.min = hariIniWib();
+  fSampai.wrap.appendChild(buatEl('div', 'studio-field-hint', 'Kosongkan bila tanpa batas waktu.'));
+  const fCatatan = fieldTeks('Catatan (opsional)', 'text', 'mis. pengganti Ustazah Afida semester ini');
+
+  const aturTampil = () => {
+    fJenjang.wrap.style.display = fTipe.select.value === 'jenjang' ? '' : 'none';
+    fModul.wrap.style.display = fTipe.select.value === 'modul' ? '' : 'none';
+  };
+  fTipe.select.addEventListener('change', aturTampil);
+  if (!modul.length) fTipe.select.value = 'jenjang';
+  aturTampil();
+
+  form.append(fJenis.wrap, fTipe.wrap, fJenjang.wrap, fModul.wrap, fSampai.wrap, fCatatan.wrap);
+
+  const actions = buatEl('div', 'studio-form-actions');
+  const btnBeri = buatEl('button', 'studio-btn-primary', 'Beri Izin');
+  btnBeri.type = 'button';
+  actions.appendChild(btnBeri);
+  form.appendChild(actions);
+  body.appendChild(form);
+
+  btnBeri.addEventListener('click', () =>
+    jalankan(async () => {
+      if (fTipe.select.value === 'modul' && !fModul.select.value) {
+        showToast('Pilih modulnya dulu.');
+        return;
+      }
+      btnBeri.disabled = true;
+      try {
+        await beriIzin({
+          akunId: guru.id,
+          jenis: fJenis.select.value,
+          tipe: fTipe.select.value,
+          jenjang: fJenjang.select.value,
+          modulId: fModul.select.value,
+          sampai: fSampai.input.value || null,
+          catatan: fCatatan.input.value.trim(),
+        });
+        playTone(620, 'sine', 0.12, 0.08);
+        showToast(`Izin diberikan ke ${guru.nama}.`);
+        render();
+      } finally {
+        btnBeri.disabled = false;
+      }
+    }, 'Gagal memberi izin.'),
+  );
+
+  if (riwayat.length) {
+    const judul = buatEl('h3', 'studio-h3', `Riwayat (${riwayat.length})`);
+    judul.style.marginTop = '28px';
+    body.appendChild(judul);
+    const list = buatEl('div', 'studio-list');
+    riwayat.forEach((i) => {
+      const item = buatEl('div', 'studio-list-item');
+      const main = buatEl('div', 'studio-list-item-main');
+      main.appendChild(buatEl('div', 'studio-list-item-judul', `${NAMA_JENIS_IZIN[i.jenis]} • ${labelCakupan(i, modulPerId)}`));
+      main.appendChild(buatEl('div', 'studio-list-item-meta', i.dicabut_at
+        ? `Dicabut ${formatTanggalPendek(i.dicabut_at)}`
+        : `Berakhir ${formatTanggalPendek(i.berlaku_sampai)}`));
+      item.appendChild(main);
+      list.appendChild(item);
+    });
+    body.appendChild(list);
+  }
 }
 
 function renderFormGuru(body) {
@@ -987,8 +1195,15 @@ async function renderKelas(body) {
     renderFormSantriKelas(body);
     return;
   }
+  if (STATE.subLayar === 'kelas-materi' && STATE.kelasMateri) {
+    await renderMateriKelas(body, STATE.kelasMateri);
+    return;
+  }
+
+  await bagianPermintaanKelas(body);
 
   const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.style.marginTop = '28px';
   rowHeader.appendChild(buatEl('h3', 'studio-h3', 'Kelas'));
   body.appendChild(rowHeader);
 
@@ -1036,6 +1251,16 @@ async function renderKelas(body) {
     item.appendChild(main);
 
     item.appendChild(pilihPengajar(k, pengajar));
+    item.appendChild(saklarTerbuka(k));
+
+    const btnMateri = buatEl('button', 'studio-btn-secondary', 'Materi Kelas');
+    btnMateri.type = 'button';
+    btnMateri.addEventListener('click', () => {
+      STATE.subLayar = 'kelas-materi';
+      STATE.kelasMateri = k;
+      render();
+    });
+    item.appendChild(btnMateri);
 
     const btnIsi = buatEl('button', 'studio-btn-secondary', '+ Daftarkan Santri');
     btnIsi.type = 'button';
@@ -1046,6 +1271,171 @@ async function renderKelas(body) {
     });
     item.appendChild(btnIsi);
 
+    list.appendChild(item);
+  });
+  body.appendChild(list);
+}
+
+/* -------------------------------------- PERMINTAAN & MATERI KELAS (Tahap 2) */
+
+/** Kelas terbuka = tampil di daftar "Minta masuk kelas" santri/wali sejenjang. */
+function saklarTerbuka(kelas) {
+  const label = buatEl('label', 'studio-field-hint');
+  label.style.cssText = 'display:flex; align-items:center; gap:6px; cursor:pointer;';
+  const cek = document.createElement('input');
+  cek.type = 'checkbox';
+  cek.checked = !!kelas.terbuka;
+  label.append(cek, document.createTextNode('Terima permintaan masuk'));
+  cek.addEventListener('change', () =>
+    jalankan(async () => {
+      cek.disabled = true;
+      try {
+        await aturKelasTerbuka(kelas.id, cek.checked);
+        kelas.terbuka = cek.checked;
+        showToast(cek.checked
+          ? `${kelas.nama} terbuka: santri ${NAMA_JENJANG[kelas.jenjang]} bisa meminta masuk.`
+          : `${kelas.nama} ditutup untuk permintaan baru.`);
+      } catch (e) {
+        cek.checked = !cek.checked;
+        throw e;
+      } finally {
+        cek.disabled = false;
+      }
+    }, 'Gagal mengubah kelas.'),
+  );
+  return label;
+}
+
+async function bagianPermintaanKelas(body) {
+  const daftar = await daftarPermintaanKelas('menunggu');
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', `Permintaan masuk kelas (${daftar.length})`));
+  body.appendChild(rowHeader);
+
+  const ket = buatEl('div', 'studio-field-hint',
+    'Santri (atau walinya) meminta masuk ke kelas yang terbuka. Menyetujui memindahkan santri ke kelas itu; '
+    + 'materinya terbuka selama keanggotaan berlaku.');
+  ket.style.marginBottom = '12px';
+  body.appendChild(ket);
+
+  if (!daftar.length) {
+    body.appendChild(pesanKosong('Tidak ada permintaan yang menunggu.'));
+    return;
+  }
+
+  const list = buatEl('div', 'studio-list');
+  daftar.forEach((p) => {
+    const item = buatEl('div', 'studio-list-item');
+    const main = buatEl('div', 'studio-list-item-main');
+    main.appendChild(buatEl('div', 'studio-list-item-judul', `${p.santri?.nama || 'Santri'} → ${p.kelas?.nama || 'Kelas'}`));
+    main.appendChild(buatEl('div', 'studio-list-item-meta', [
+      `Jenjang ${NAMA_JENJANG[p.santri?.jenjang] || '-'}`,
+      p.santri?.kelas_id ? 'sudah punya kelas lain (akan dipindah)' : 'belum punya kelas',
+      `diminta ${formatTanggalPendek(p.dibuat_at)}`,
+    ].join(' • ')));
+    item.appendChild(main);
+
+    const aksi = buatEl('div', 'studio-list-item-aksi');
+    const btnSetuju = buatEl('button', 'studio-btn-primary', 'Setujui');
+    btnSetuju.type = 'button';
+    btnSetuju.addEventListener('click', () =>
+      jalankan(async () => {
+        const sampai = window.prompt(
+          'Keanggotaan berlaku sampai tanggal berapa? Tulis TTTT-BB-HH (mis. 2027-06-30), atau kosongkan bila tanpa batas.', '');
+        if (sampai === null) return;
+        const tgl = sampai.trim();
+        if (tgl && !/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
+          showToast('Format tanggal TTTT-BB-HH, mis. 2027-06-30.');
+          return;
+        }
+        btnSetuju.disabled = true;
+        await putuskanPermintaanKelas(p.id, 'setujui', tgl || null);
+        showToast(`${p.santri?.nama || 'Santri'} masuk ${p.kelas?.nama || 'kelas'}.`);
+        render();
+      }, 'Gagal menyetujui permintaan.'),
+    );
+    const btnTolak = buatEl('button', 'studio-btn-secondary', 'Tolak');
+    btnTolak.type = 'button';
+    btnTolak.addEventListener('click', () =>
+      jalankan(async () => {
+        const alasan = window.prompt('Alasan penolakan (dibaca santri/walinya):', '');
+        if (alasan === null) return;
+        btnTolak.disabled = true;
+        await putuskanPermintaanKelas(p.id, 'tolak', null, alasan.trim());
+        showToast('Permintaan ditolak.');
+        render();
+      }, 'Gagal menolak permintaan.'),
+    );
+    aksi.append(btnSetuju, btnTolak);
+    item.appendChild(aksi);
+    list.appendChild(item);
+  });
+  body.appendChild(list);
+}
+
+/**
+ * Modul yang dipelajari satu kelas. Hanya modul sejenjang yang ditawarkan;
+ * santri tetap hanya melihat yang berstatus terbit, jadi menghubungkan
+ * modul draf aman — ia muncul begitu diterbitkan.
+ */
+async function renderMateriKelas(body, kelas) {
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', `Materi Kelas — ${kelas.nama}`));
+  const btnKembali = buatEl('button', 'studio-btn-text', '← Kembali ke daftar kelas');
+  btnKembali.type = 'button';
+  btnKembali.addEventListener('click', () => {
+    STATE.subLayar = null;
+    STATE.kelasMateri = null;
+    render();
+  });
+  rowHeader.appendChild(btnKembali);
+  body.appendChild(rowHeader);
+
+  const ket = buatEl('div', 'studio-field-hint',
+    'Centang modul yang dipelajari kelas ini. Santri di kelas ini hanya melihat modul yang dicentang '
+    + 'dan sudah terbit. Perubahan tersimpan seketika.');
+  ket.style.marginBottom = '16px';
+  body.appendChild(ket);
+
+  const wrapMuat = pesanMemuat();
+  body.appendChild(wrapMuat);
+  const [semuaModul, terhubung] = await Promise.all([daftarModulRingkas(), daftarMateriKelas(kelas.id)]);
+  body.removeChild(wrapMuat);
+
+  const modul = semuaModul.filter((m) => m.jenjang === kelas.jenjang);
+  if (!modul.length) {
+    body.appendChild(pesanKosong(`Belum ada modul ${NAMA_JENJANG[kelas.jenjang]}. Susun dulu di Studio Kurikulum.`));
+    return;
+  }
+
+  const tercentang = new Set(terhubung);
+  const list = buatEl('div', 'studio-list');
+  modul.forEach((m) => {
+    const item = buatEl('label', 'studio-list-item');
+    item.style.cursor = 'pointer';
+    const cek = document.createElement('input');
+    cek.type = 'checkbox';
+    cek.checked = tercentang.has(m.id);
+    cek.setAttribute('aria-label', `${m.kode} ${m.judul}`);
+    const main = buatEl('div', 'studio-list-item-main');
+    main.appendChild(buatEl('div', 'studio-list-item-judul', `${m.kode} — ${m.judul}`));
+    main.appendChild(buatEl('div', 'studio-list-item-meta',
+      `Tahap ${m.tahap} • ${m.status === 'terbit' ? 'Terbit' : `Belum terbit (${m.status})`}`));
+    item.append(cek, main);
+    cek.addEventListener('change', () =>
+      jalankan(async () => {
+        cek.disabled = true;
+        try {
+          await aturMateriKelas(kelas.id, m.id, cek.checked);
+          showToast(cek.checked ? `${m.kode} ditambahkan ke ${kelas.nama}.` : `${m.kode} dilepas dari ${kelas.nama}.`);
+        } catch (e) {
+          cek.checked = !cek.checked;
+          throw e;
+        } finally {
+          cek.disabled = false;
+        }
+      }, 'Gagal mengubah materi kelas.'),
+    );
     list.appendChild(item);
   });
   body.appendChild(list);
