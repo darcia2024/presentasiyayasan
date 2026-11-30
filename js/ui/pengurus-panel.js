@@ -533,10 +533,13 @@ function inisialDari(nama) {
 function toggleChip(nilaiSekarang, labelYa, labelTidak, onUbah, judul) {
   const chip = buatEl(
     'button',
-    `studio-chip studio-chip--${nilaiSekarang ? 'terbit' : 'draft'} pengurus-chip-tombol`,
+    `studio-chip studio-chip--${nilaiSekarang ? 'terbit' : 'draft'} pengurus-chip-tombol pengurus-sakelar`,
     nilaiSekarang ? labelYa : labelTidak,
   );
   chip.type = 'button';
+  // Sakelar, bukan label: tampil bergambar sakelar & dibacakan "ditekan /
+  // tidak ditekan" oleh pembaca layar (audit kenyamanan 1 Des 2026).
+  chip.setAttribute('aria-pressed', nilaiSekarang ? 'true' : 'false');
   if (judul) chip.title = judul;
   chip.addEventListener('click', () => jalankan(() => onUbah(!nilaiSekarang), 'Gagal memperbarui.'));
   return chip;

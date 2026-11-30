@@ -382,6 +382,15 @@ h2.studio-h3 { font-size: 28px; }
   .m-chip i { color: var(--aksen-terang); }
   .m-chip.is-gold { background: transparent; border-color: rgb(var(--rgb-emas-terang) / 0.5); }
 
+  /* Judul besar ringkas untuk layar kerja (Panel, Studio, Kelas Saya,
+     Silabus) — audit kenyamanan 1 Des 2026. Tanpa subjudul & chip, isi
+     layar mulai ±120px lebih tinggi. Dashboard & Kurikulum tetap penuh. */
+  .m-largetitle.m-largetitle--ringkas { padding-top: 10px; padding-bottom: 16px; }
+  .m-largetitle--ringkas .m-lt-eyebrow { margin-bottom: 4px; }
+  .m-largetitle--ringkas .m-lt-title { font-size: 22px; }
+  .m-largetitle--ringkas .m-lt-sub,
+  .m-largetitle--ringkas .m-chip-row { display: none; }
+
   /* Tab bar: kertas gading, ikon tinta, tombol tengah teal aksen. */
   .mobile-bottom-nav {
     background: var(--permukaan-halaman) !important;

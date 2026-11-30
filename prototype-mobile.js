@@ -297,12 +297,24 @@
       bar: 'Kurikulum',
       chips: ['evaluasi', 'mufrodat', 'silabus', 'suara']
     },
+    /* ringkas: true (1 Des 2026, audit kenyamanan) — layar kerja mendapat
+       judul besar versi pendek tanpa subjudul & chip, supaya isinya tidak
+       mulai ~260px di bawah app bar. Dashboard & kurikulum tetap penuh. */
     'modul-pdf': {
       eyebrow: 'Perpustakaan Digital',
       title: 'Modul & Silabus',
       sub: 'Dokumen resmi terverifikasi Yayasan Peradaban Islam Azhariyah.',
       bar: 'Silabus',
-      chips: ['silabus', 'lanjut', 'suara', 'piagam']
+      chips: ['silabus', 'lanjut', 'suara', 'piagam'],
+      ringkas: true
+    },
+    'kelas-saya': {
+      eyebrow: 'Belajar',
+      title: 'Kelas Saya',
+      sub: '',
+      bar: 'Kelas Saya',
+      chips: [],
+      ringkas: true
     },
     /* Judulnya ditimpa syncGreeting() dengan nama guru yang login. */
     'guru-dashboard': {
@@ -317,7 +329,8 @@
       title: 'Panel Super Admin',
       sub: 'Persetujuan akun, izin materi, kelas, dan aktivitas.',
       bar: 'Panel Super Admin',
-      chips: ['santri', 'infaq', 'laporan', 'ppt']
+      chips: ['santri', 'infaq', 'laporan', 'ppt'],
+      ringkas: true
     },
     /* Dua layar di bawah dulu tidak punya entri sama sekali, jadi judul
        besarnya jatuh ke cadangan VIEW_META.kurikulum: wali yang membuka
@@ -335,7 +348,8 @@
       title: 'Susun Modul',
       sub: 'Menyusun modul, pelajaran, dan mufrodat untuk santri.',
       bar: 'Studio',
-      chips: ['ppt', 'arsip', 'lanjut']
+      chips: ['ppt', 'arsip', 'lanjut'],
+      ringkas: true
     },
     /* Judulnya ditimpa syncGreeting() dengan nama pengurus yang login. */
     'dashboard-yayasan': {
@@ -376,6 +390,9 @@
     var title = $('mLtTitle');
     var sub = $('mLtSub');
     var bar = $('mAppbarTitle');
+
+    var kotakJudul = document.querySelector('.m-largetitle');
+    if (kotakJudul) kotakJudul.classList.toggle('m-largetitle--ringkas', !!meta.ringkas);
 
     if (eyebrow) eyebrow.innerHTML = '<i class="ph ph-circle-wavy-check"></i> ' + meta.eyebrow;
     if (title) title.textContent = meta.title;

@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-0de60520';
+const SW_VERSION   = 'perisa-v1.1.0-92a3fade';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -23,9 +23,9 @@ const SHELL_ASSETS = [
   '/tokens.css?v=b4377e2e',
   '/prototype.css?v=7fe7db91',
   '/prototype-mobile.css?v=24545f83',
-  '/tema.css?v=da1944d4',
+  '/tema.css?v=89c9cab0',
   '/vendor/fonts/inter-latin.woff2',
-  '/prototype-mobile.js?v=95e57d4b',
+  '/prototype-mobile.js?v=5e1c834f',
   '/js/aksi-klik.js?v=c3dbd164',
   '/js/app.js?v=c722eb51',
   '/js/core/feedback.js',
@@ -53,7 +53,7 @@ const SHELL_ASSETS = [
   '/js/core/csv.js',
   '/js/core/content-loader.js',
   '/js/ui/studio.js',
-  '/js/ui/studio.css?v=5eab127d',
+  '/js/ui/studio.css?v=7bbe74bf',
   '/js/ui/mufrodat-cards.js',
   '/js/core/video-client.js',
   '/js/ui/video-player.js',
