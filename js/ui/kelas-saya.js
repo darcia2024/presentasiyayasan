@@ -48,7 +48,7 @@ export async function bukaKelasSaya() {
   const saya = ++giliran;
   kosongkan(root);
 
-  root.appendChild(elemen('div', { kelas: 'studio-header-row', gaya: 'padding:24px 32px 0;' }, [
+  root.appendChild(elemen('div', { kelas: 'studio-header-row kelas-saya-kepala' }, [
     elemen('div', {}, [
       elemen('h2', { kelas: 'studio-h3', teks: 'Kelas Saya' }),
       elemen('p', {
@@ -58,7 +58,7 @@ export async function bukaKelasSaya() {
     ]),
   ]));
 
-  const body = elemen('div', { gaya: 'padding:20px 32px 32px;' });
+  const body = elemen('div', { kelas: 'kelas-saya-isi' });
   root.appendChild(body);
 
   const sesi = bacaSesi();

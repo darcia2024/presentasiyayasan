@@ -6,7 +6,7 @@
  * tab bar bawah, jadi tanda tangan fungsi ini tidak boleh berubah.
  */
 
-import { playTone, showToast } from '../core/feedback.js';
+import { playTone } from '../core/feedback.js';
 import { sorotModulAktif } from './syllabus.js';
 import { muatBeranda } from './beranda.js';
 import { remahKurikulum } from './jenjang.js';
@@ -164,7 +164,9 @@ export function switchMainView(viewName) {
   setText('breadcrumbCategory', category);
   setText('breadcrumbActiveTitle', active);
 
-  showToast(route.toast);
+  // 1 Des 2026 (audit kenyamanan): tanpa toast "Membuka …" setiap pindah
+  // layar. Layarnya sendiri sudah berganti; toast itu hanya menutupi
+  // bagian bawah layar HP (di atas tab bar) selama beberapa detik.
   playTone(route.tone, 'sine', 0.1, 0.06);
 
   if (viewName === 'dashboard-yayasan') {

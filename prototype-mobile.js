@@ -315,7 +315,7 @@
     'admin': {
       eyebrow: 'Otoritas Yayasan',
       title: 'Panel Super Admin',
-      sub: 'Tata kelola santri, verifikasi infaq, dan sertifikat sanad.',
+      sub: 'Persetujuan akun, izin materi, kelas, dan aktivitas.',
       bar: 'Panel Super Admin',
       chips: ['santri', 'infaq', 'laporan', 'ppt']
     },

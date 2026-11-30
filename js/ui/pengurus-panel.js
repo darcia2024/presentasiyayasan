@@ -176,7 +176,7 @@ async function render() {
     (() => {
       const d = document.createElement('div');
       d.appendChild(buatEl('h2', 'studio-h3', 'Panel Super Admin PERISA'));
-      const sub = buatEl('p', null, 'Tata kelola santri, kelas, infaq, dan sertifikat.');
+      const sub = buatEl('p', null, 'Persetujuan akun, izin materi, kelas, santri, infaq, sertifikat, dan aktivitas.');
       sub.style.cssText = 'font-size:12px; color:var(--text-muted); margin-top:2px;';
       d.appendChild(sub);
       return d;
@@ -198,6 +198,14 @@ async function render() {
     tabsWrap.appendChild(btn);
   });
   root.appendChild(tabsWrap);
+  // Di HP baris tab digulir menyamping; tanpa ini tab yang aktif (mis.
+  // "Kelas" setelah menekan Aksi Cepat) berada di luar layar dan Umi tidak
+  // tahu sedang di tab mana.
+  const tabAktif = tabsWrap.querySelector('.studio-tab--active');
+  if (tabAktif && tabsWrap.scrollWidth > tabsWrap.clientWidth) {
+    const geser = tabAktif.getBoundingClientRect().left - tabsWrap.getBoundingClientRect().left;
+    tabsWrap.scrollLeft += geser - (tabsWrap.clientWidth - tabAktif.offsetWidth) / 2;
+  }
 
   const body = buatEl('div');
   body.style.padding = '20px 32px 32px';
@@ -468,7 +476,9 @@ function tabelSantri(daftar, kelasList) {
 
     const btnHapus = buatEl('button', 'studio-btn-danger', 'Hapus');
     btnHapus.type = 'button';
-    btnHapus.style.cssText = 'padding:6px 13px; font-size:11.5px; margin-left:0;';
+    // Diberi jarak dari tombol status/beasiswa di sebelahnya: tombol
+    // permanen tidak boleh berdempetan dengan sakelar yang sering diklik.
+    btnHapus.style.cssText = 'padding:6px 13px; font-size:11.5px; margin-left:16px;';
     btnHapus.title = 'Hak penghapusan (UU PDP) — hapus seluruh data belajar santri ini secara permanen.';
     btnHapus.addEventListener('click', () =>
       jalankan(async () => {
@@ -1107,16 +1117,19 @@ async function renderAktivitas(body) {
 
 /* ========================================================= IZIN MATERI GURU */
 
-/** Minta tanggal berakhir lewat prompt. undefined = dibatalkan, null = tanpa batas. */
-function tanyaTanggalBerakhir(pertanyaan) {
-  const isian = window.prompt(`${pertanyaan} Tulis TTTT-BB-HH (mis. 2027-06-30), atau kosongkan bila tanpa batas.`, '');
-  if (isian === null) return undefined;
-  const tgl = isian.trim();
-  if (tgl && !/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
-    showToast('Format tanggal TTTT-BB-HH, mis. 2027-06-30.');
-    return undefined;
-  }
-  return tgl || null;
+/**
+ * Pemilih tanggal berakhir opsional di samping tombol Setujui (1 Des 2026).
+ * Dulu lewat window.prompt yang meminta Umi MENGETIK "TTTT-BB-HH" —
+ * gampang salah, dan tidak ada kalender. Kosong = tanpa batas.
+ */
+function bidangTanggalBerakhir(label) {
+  const wrap = buatEl('label', 'panel-tanggal');
+  const input = document.createElement('input');
+  input.type = 'date';
+  input.className = 'studio-input';
+  input.min = hariIniWib();
+  wrap.append(document.createTextNode(label), input);
+  return { wrap, nilai: () => input.value || null };
 }
 
 /** Antrean "guru minta akses materi" (Tahap 2b) — di atas daftar guru. */
@@ -1146,13 +1159,12 @@ async function bagianPermintaanIzin(body) {
     item.appendChild(main);
 
     const aksi = buatEl('div', 'studio-list-item-aksi');
+    const tanggal = bidangTanggalBerakhir('Berlaku sampai (opsional)');
     const btnSetuju = buatEl('button', 'studio-btn-primary', 'Setujui');
     btnSetuju.type = 'button';
     btnSetuju.addEventListener('click', () => jalankan(async () => {
-      const sampai = tanyaTanggalBerakhir('Akses berlaku sampai tanggal berapa?');
-      if (sampai === undefined) return;
       btnSetuju.disabled = true;
-      await putuskanPermintaanIzin(p.id, 'setujui', sampai);
+      await putuskanPermintaanIzin(p.id, 'setujui', tanggal.nilai());
       showToast(`Akses ${p.modul?.kode || 'modul'} dibuka untuk ${p.akun?.nama || 'guru'}.`);
       render();
     }, 'Gagal menyetujui permintaan.'));
@@ -1166,7 +1178,7 @@ async function bagianPermintaanIzin(body) {
       showToast('Permintaan ditolak.');
       render();
     }, 'Gagal menolak permintaan.'));
-    aksi.append(btnSetuju, btnTolak);
+    aksi.append(tanggal.wrap, btnSetuju, btnTolak);
     item.appendChild(aksi);
     list.appendChild(item);
   });
@@ -1571,20 +1583,13 @@ async function bagianPermintaanKelas(body) {
     item.appendChild(main);
 
     const aksi = buatEl('div', 'studio-list-item-aksi');
+    const tanggal = bidangTanggalBerakhir('Anggota sampai (opsional)');
     const btnSetuju = buatEl('button', 'studio-btn-primary', 'Setujui');
     btnSetuju.type = 'button';
     btnSetuju.addEventListener('click', () =>
       jalankan(async () => {
-        const sampai = window.prompt(
-          'Keanggotaan berlaku sampai tanggal berapa? Tulis TTTT-BB-HH (mis. 2027-06-30), atau kosongkan bila tanpa batas.', '');
-        if (sampai === null) return;
-        const tgl = sampai.trim();
-        if (tgl && !/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
-          showToast('Format tanggal TTTT-BB-HH, mis. 2027-06-30.');
-          return;
-        }
         btnSetuju.disabled = true;
-        await putuskanPermintaanKelas(p.id, 'setujui', tgl || null);
+        await putuskanPermintaanKelas(p.id, 'setujui', tanggal.nilai());
         showToast(`${p.santri?.nama || 'Santri'} masuk ${p.kelas?.nama || 'kelas'}.`);
         render();
       }, 'Gagal menyetujui permintaan.'),
@@ -1601,7 +1606,7 @@ async function bagianPermintaanKelas(body) {
         render();
       }, 'Gagal menolak permintaan.'),
     );
-    aksi.append(btnSetuju, btnTolak);
+    aksi.append(tanggal.wrap, btnSetuju, btnTolak);
     item.appendChild(aksi);
     list.appendChild(item);
   });
