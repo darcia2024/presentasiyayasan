@@ -53,6 +53,8 @@ import {
   putuskanPermintaanKelas,
   daftarPermintaanIzin,
   putuskanPermintaanIzin,
+  daftarLogAkses,
+  daftarAudit,
 } from '../core/pengurus-client.js';
 import { terbitkanDanUnggahSertifikat, unduhBlob } from './sertifikat-admin.js';
 
@@ -84,6 +86,7 @@ const TABS = [
   { key: 'infaq', label: 'Infaq' },
   { key: 'sertifikat', label: 'Sertifikat' },
   { key: 'laporan', label: 'Laporan' },
+  { key: 'aktivitas', label: 'Aktivitas' },
 ];
 
 const NAMA_PERAN = { pengajar: 'Pengajar', pengurus: 'Super Admin', superadmin: 'Super Admin' };
@@ -201,6 +204,7 @@ async function render() {
   const muat = {
     ringkasan: renderRingkasan, akun: renderAkun, santri: renderSantri, guru: renderGuru, kelas: renderKelas,
     infaq: renderInfaq, sertifikat: renderSertifikatTab, laporan: renderLaporan,
+    aktivitas: renderAktivitas,
   };
   const fn = muat[STATE.tab];
   if (fn) await jalankan(() => fn(body));
@@ -940,6 +944,106 @@ async function renderGuru(body) {
     list.appendChild(item);
   });
   body.appendChild(list);
+}
+
+/* ============================================================ AKTIVITAS */
+
+const NAMA_JENIS_MATERI = {
+  dokumen: 'Dokumen PDF', pelajaran: 'Pelajaran', video: 'Video', ppt: 'Berkas PPT', ppt_embed: 'Tayang PPT',
+};
+
+const NAMA_AKSI_AUDIT = {
+  akun_setujui: 'Menyetujui akun', akun_tolak: 'Menolak akun', akun_tangguhkan: 'Menangguhkan akun',
+  akun_nonaktifkan: 'Menonaktifkan akun', akun_aktifkan: 'Mengaktifkan akun', daftar_akun: 'Mendaftar akun',
+  izin_beri: 'Memberi izin materi', izin_cabut: 'Mencabut izin materi',
+  permintaan_kelas_setujui: 'Menyetujui masuk kelas', permintaan_kelas_tolak: 'Menolak masuk kelas',
+  permintaan_izin_setujui: 'Menyetujui akses materi guru', permintaan_izin_tolak: 'Menolak akses materi guru',
+};
+
+function waktuLengkap(iso) {
+  return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+}
+
+/**
+ * Siapa membuka materi apa, dan siapa memutuskan apa (Tahap 3).
+ * Penyaring nama sengaja di klien: volumenya ratusan baris terakhir, dan
+ * Umi biasanya mencari satu orang ("Ustaz X buka apa saja minggu ini?").
+ */
+async function renderAktivitas(body) {
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', 'Pembukaan materi'));
+  body.appendChild(rowHeader);
+  const ket = buatEl('div', 'studio-field-hint',
+    'Setiap kali dokumen PDF, pelajaran, video, atau PPT dibuka, tercatat di sini (300 terakhir). '
+    + 'Dokumen PDF juga diberi watermark nama dan email pembukanya.');
+  ket.style.marginBottom = '12px';
+  body.appendChild(ket);
+
+  const wrapMuat = pesanMemuat();
+  body.appendChild(wrapMuat);
+  const [log, audit, akun] = await Promise.all([daftarLogAkses(), daftarAudit(), daftarAkun(null)]);
+  body.removeChild(wrapMuat);
+  const namaAkun = new Map(akun.map((a) => [a.id, a.nama]));
+
+  const fCari = fieldTeks('Cari nama atau judul materi', 'search', 'mis. Ustazah Nadia, atau SD-01');
+  const fJenis = fieldSelect('Jenis materi', [{ value: '', label: 'Semua jenis' }]
+    .concat(Object.entries(NAMA_JENIS_MATERI).map(([value, label]) => ({ value, label }))));
+  const saring = buatEl('div', 'studio-form');
+  saring.style.cssText = 'max-width:none; display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;';
+  [fCari.wrap, fJenis.wrap].forEach((w) => { w.style.marginBottom = '0'; w.style.flex = '1 1 220px'; });
+  saring.append(fCari.wrap, fJenis.wrap);
+  body.appendChild(saring);
+
+  const wadahLog = buatEl('div', 'studio-list');
+  body.appendChild(wadahLog);
+
+  const gambarLog = () => {
+    kosongkan(wadahLog);
+    const q = fCari.input.value.trim().toLowerCase();
+    const j = fJenis.select.value;
+    const baris = log.filter((r) => (!j || r.jenis_materi === j)
+      && (!q || `${r.akun?.nama || ''} ${r.judul || ''}`.toLowerCase().includes(q)));
+    if (!baris.length) {
+      wadahLog.appendChild(pesanKosong(log.length ? 'Tidak ada yang cocok dengan penyaring.' : 'Belum ada materi yang dibuka.'));
+      return;
+    }
+    baris.forEach((r) => {
+      const item = buatEl('div', 'studio-list-item');
+      const main = buatEl('div', 'studio-list-item-main');
+      main.appendChild(buatEl('div', 'studio-list-item-judul', `${r.akun?.nama || 'Akun dihapus'} • ${r.judul || '-'}`));
+      main.appendChild(buatEl('div', 'studio-list-item-meta', [
+        NAMA_JENIS_MATERI[r.jenis_materi] || r.jenis_materi,
+        NAMA_JENIS_AKUN[r.akun?.jenis] || r.akun?.jenis || '',
+        waktuLengkap(r.dibuat_at),
+      ].filter(Boolean).join(' • ')));
+      item.appendChild(main);
+      wadahLog.appendChild(item);
+    });
+  };
+  fCari.input.addEventListener('input', gambarLog);
+  fJenis.select.addEventListener('change', gambarLog);
+  gambarLog();
+
+  const judulAudit = buatEl('h3', 'studio-h3', 'Jejak tindakan');
+  judulAudit.style.marginTop = '28px';
+  body.appendChild(judulAudit);
+  body.appendChild(buatEl('div', 'studio-field-hint',
+    'Persetujuan akun, izin materi, permintaan kelas, dan perubahan data lain (200 terakhir).'));
+  const listAudit = buatEl('div', 'studio-list');
+  listAudit.style.marginTop = '12px';
+  if (!audit.length) listAudit.appendChild(pesanKosong('Belum ada catatan.'));
+  audit.forEach((a) => {
+    const item = buatEl('div', 'studio-list-item');
+    const main = buatEl('div', 'studio-list-item-main');
+    const pelaku = a.actor_type === 'system' ? 'Sistem' : (namaAkun.get(a.actor_id) || a.actor_type);
+    const sasaran = a.target_id ? (namaAkun.get(a.target_id) || a.detail?.nama || '') : '';
+    main.appendChild(buatEl('div', 'studio-list-item-judul',
+      `${pelaku} • ${NAMA_AKSI_AUDIT[a.aksi] || a.aksi.replace(/_/g, ' ')}${sasaran ? ` • ${sasaran}` : ''}`));
+    main.appendChild(buatEl('div', 'studio-list-item-meta', waktuLengkap(a.created_at)));
+    item.appendChild(main);
+    listAudit.appendChild(item);
+  });
+  body.appendChild(listAudit);
 }
 
 /* ========================================================= IZIN MATERI GURU */

@@ -416,6 +416,32 @@ export async function aturKelasTerbuka(kelasId, terbuka) {
   return data[0];
 }
 
+/* ------------------------------------------------- AKTIVITAS (Tahap 3, 30 Nov 2026) */
+
+/** Log pembukaan materi terbaru, beserta nama & jenis akunnya. */
+export async function daftarLogAkses(batas = 300) {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('log_akses_materi')
+    .select('id, jenis_materi, judul, dibuat_at, akun_id, akun:akun_id(nama, jenis)')
+    .order('dibuat_at', { ascending: false })
+    .limit(batas);
+  if (error) throw galatRpc(error, 'Gagal memuat log akses materi.');
+  return data || [];
+}
+
+/** Jejak tindakan (audit_log) terbaru — persetujuan, izin, perubahan data. */
+export async function daftarAudit(batas = 200) {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('audit_log')
+    .select('id, actor_type, actor_id, aksi, target_type, target_id, detail, created_at')
+    .order('created_at', { ascending: false })
+    .limit(batas);
+  if (error) throw galatRpc(error, 'Gagal memuat jejak tindakan.');
+  return data || [];
+}
+
 /** Permintaan akses materi dari guru (Tahap 2b), beserta nama guru & modulnya. */
 export async function daftarPermintaanIzin(status = 'menunggu') {
   const client = getSupabaseClient();

@@ -6,16 +6,16 @@
  * grid-nya mengatakan begitu — sampai 11 September 2026 yang tampil justru
  * empat kartu peraga yang terlihat seperti dokumen resmi yayasan.
  *
- * Pembaca PDF: <iframe> dengan #toolbar=0&navpanes=0 (bekerja di Chrome,
- * mayoritas perangkat santri). Ini PENCEGAHAN YANG WAJAR terhadap unduhan
- * kasual lewat tombol bawaan pembaca PDF browser — bukan jaminan mutlak.
- * Santri yang benar-benar niat tetap bisa screenshot atau memakai alat
- * pihak ketiga, sama seperti keterbatasan watermark video (lihat
- * docs/fase-1-arsitektur.md dan migrasi video Fase 3).
+ * Pembaca PDF (Tahap 3, 30 Nov 2026): js/ui/pdf-aman.js — halaman digambar
+ * ke canvas dengan watermark nama + email pembuka, tanpa tombol unduh/cetak;
+ * URL berkasnya berumur pendek dari Edge Function buka-dokumen yang juga
+ * mencatat log. Screenshot tetap mungkin — tetapi setiap salinan membawa
+ * identitas akun yang membukanya.
  */
 
-import { getSupabaseClient, SUPABASE_TERKONFIGURASI } from '../core/supabase-client.js';
+import { getSupabaseClient, SUPABASE_TERKONFIGURASI, pesanGalatJaringan } from '../core/supabase-client.js';
 import { showToast } from '../core/feedback.js';
+import { tampilkanPdfAman } from './pdf-aman.js';
 
 let dokumenTerbitCache = null;
 
@@ -26,7 +26,7 @@ async function muatDokumenTerbit() {
     const client = getSupabaseClient();
     const { data, error } = await client
       .from('dokumen')
-      .select('id, jenjang, judul, deskripsi, penyusun, file_url')
+      .select('id, jenjang, judul, deskripsi, penyusun')
       .eq('status', 'terbit')
       .order('urutan', { ascending: true });
     if (error) {
@@ -112,7 +112,7 @@ function tampilkanDokumenKosong(grid) {
 }
 
 /** Buka pembaca PDF sungguhan lewat modal docReaderModal yang sudah ada. */
-function bukaDokumenAsli(d) {
+async function bukaDokumenAsli(d) {
   const modal = document.getElementById('docReaderModal');
   const headerTitle = document.getElementById('readerHeaderDocTitle');
   const sheetTitle = document.getElementById('readerSheetTitle');
@@ -123,18 +123,42 @@ function bukaDokumenAsli(d) {
   if (sheetTitle) sheetTitle.textContent = d.judul;
   if (sheetSub) sheetSub.textContent = `${d.deskripsi || ''} • Penyusun: ${d.penyusun}`.replace(/^ • /, '');
 
-  if (sheetBody) {
-    sheetBody.innerHTML = '';
-    const iframe = document.createElement('iframe');
-    iframe.src = `${d.file_url}#toolbar=0&navpanes=0`;
-    iframe.title = d.judul;
-    iframe.style.cssText = 'width:100%; height:70vh; border:0; border-radius:8px; background:#525659;';
-    sheetBody.appendChild(iframe);
-  }
-
   if (modal) modal.classList.add('open');
   // Di ponsel, modal ini berperilaku sebagai bottom sheet — lihat
   // PerisaMobile.bukaSheetDokumen() di prototype-mobile.js.
   window.PerisaMobile?.bukaSheetDokumen?.();
   showToast(`Membuka dokumen: "${d.judul}"`);
+
+  if (!sheetBody) return;
+  sheetBody.replaceChildren();
+  const wadah = document.createElement('div');
+  wadah.className = 'pdf-aman';
+  const memuat = document.createElement('div');
+  memuat.className = 'pdf-aman-status';
+  memuat.textContent = 'Memeriksa akses…';
+  wadah.appendChild(memuat);
+  sheetBody.appendChild(wadah);
+
+  // Tahap 3 (30 Nov 2026): tidak ada lagi <iframe> ke URL publik. Edge
+  // Function buka-dokumen memeriksa akses, mencatat log, dan memberi URL
+  // berumur pendek; penampil menggambar halaman dengan watermark akun.
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.functions.invoke('buka-dokumen', { body: { dokumen_id: d.id } });
+    if (error || !data?.ok) {
+      let pesan = data?.error;
+      if (!pesan && error?.context) {
+        try { pesan = (await error.context.clone().json())?.error; } catch (_) { /* bukan JSON */ }
+      }
+      throw new Error(pesan || pesanGalatJaringan(error) || 'Gagal membuka dokumen.');
+    }
+    await tampilkanPdfAman(wadah, data);
+  } catch (e) {
+    console.error('[dokumen-viewer]', e);
+    wadah.replaceChildren();
+    const pesan = document.createElement('div');
+    pesan.className = 'pdf-aman-status';
+    pesan.textContent = e.message || 'Gagal membuka dokumen.';
+    wadah.appendChild(pesan);
+  }
 }

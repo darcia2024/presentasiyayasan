@@ -9,6 +9,7 @@
  */
 
 import { getSupabaseClient, bacaSesi } from './supabase-client.js';
+import { catatBukaMateri } from './log-akses.js';
 
 /**
  * @param {string} pelajaranId
@@ -29,6 +30,7 @@ export async function mintaUrlVideo(pelajaranId) {
       if (data?.error) console.warn('[video-client]', data.error);
       return null;
     }
+    catatBukaMateri('video', pelajaranId);
     return { url: data.url, kedaluwarsaDetik: data.kedaluwarsa_detik };
   } catch (e) {
     console.error('[video-client] gagal meminta URL video:', e.message);

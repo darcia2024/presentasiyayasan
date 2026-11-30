@@ -26,6 +26,7 @@ import { elemen, ikon } from '../core/html.js';
 import { normalkanLinkEmbed } from '../core/onedrive.js';
 import { simpanEmbedPpt, unggahPptPelajaran, ambilUrlPpt } from '../core/curriculum-client.js';
 import { bukaPemutarPpt } from './ppt-player.js';
+import { catatBukaMateri } from '../core/log-akses.js';
 
 const ID_AKSI = 'kotakPptAksi';
 const ID_PANEL = 'kotakPptPanel';
@@ -89,7 +90,10 @@ function gambarAksi() {
   if (lesson.pptEmbed) {
     const tayang = elemen('button', { kelas: 'kotak-ppt-btn kotak-ppt-btn--utama', atribut: { type: 'button' } },
       [ikon('ph-presentation-chart'), 'Tayangkan PPT']);
-    tayang.addEventListener('click', () => bukaPemutarPpt({ judul: lesson.name, url: lesson.pptEmbed }));
+    tayang.addEventListener('click', () => {
+      catatBukaMateri('ppt_embed', lesson.id);
+      bukaPemutarPpt({ judul: lesson.name, url: lesson.pptEmbed });
+    });
     bilah.appendChild(tayang);
   } else if (lesson.pptAda) {
     const buka = elemen('button', { kelas: 'kotak-ppt-btn kotak-ppt-btn--utama', atribut: { type: 'button' } },

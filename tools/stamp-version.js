@@ -124,6 +124,11 @@ const SHELL_ASSETS = [
   /* Tahap 2 (30 Nov 2026) — diimpor router.js, jadi wajib ikut precache. */
   '/js/ui/kelas-saya.js',
   '/js/core/kelas-client.js',
+  /* Tahap 3 — diimpor dokumen-viewer.js, jenjang.js, video-client.js, dll.
+     vendor/pdfjs/ SENGAJA TIDAK di sini: ±1,8 MB, dimuat dinamis hanya saat
+     dokumen PDF dibuka. */
+  '/js/ui/pdf-aman.js',
+  '/js/core/log-akses.js',
   '/js/ui/course.js',
   '/js/ui/library.js',
   '/js/ui/shell.js',

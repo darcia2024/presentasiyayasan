@@ -230,6 +230,18 @@
     kelas_materi: kelasMateri,
     permintaan_kelas: peran === 'admin' ? permintaanKelas : [],
     permintaan_izin: peran === 'admin' ? permintaanIzin : permintaanIzin.filter(function (p) { return p.akun_id === SESI[peran].id; }),
+    // Tahap 3: log akses materi & jejak tindakan (hanya Super Admin).
+    log_akses_materi: peran !== 'admin' ? [] : [
+      { id: 'la1', jenis_materi: 'dokumen', judul: 'Silabus Bahasa Arab SD', dibuat_at: TS(0, 4), akun_id: 'st-nadia', akun: { nama: 'Ustazah Nadia', jenis: 'guru' } },
+      { id: 'la2', jenis_materi: 'pelajaran', judul: 'SD-01 • Mufrodat Peralatan Belajar', dibuat_at: TS(0, 3), akun_id: 'w1', akun: { nama: 'Ibu Rahma Fitriani', jenis: 'wali' } },
+      { id: 'la3', jenis_materi: 'ppt_embed', judul: 'SD-01 • Mufrodat Ruang Kelas', dibuat_at: TS(-1, 6), akun_id: 'st-nadia', akun: { nama: 'Ustazah Nadia', jenis: 'guru' } },
+      { id: 'la4', jenis_materi: 'video', judul: 'SD-02 • Anggota Keluarga', dibuat_at: TS(-2, 5), akun_id: 'w2', akun: { nama: 'Bapak Yusuf Hamdani', jenis: 'wali' } },
+    ],
+    audit_log: peran !== 'admin' ? [] : [
+      { id: 'au1', actor_type: 'staff', actor_id: 'st-umi', aksi: 'permintaan_izin_setujui', target_type: 'akun', target_id: 'st-nadia', detail: {}, created_at: TS(-1, 2) },
+      { id: 'au2', actor_type: 'staff', actor_id: 'st-umi', aksi: 'akun_tangguhkan', target_type: 'akun', target_id: 'a-lama1', detail: {}, created_at: TS(-3, 2) },
+      { id: 'au3', actor_type: 'system', actor_id: null, aksi: 'izin_cabut', target_type: 'akun', target_id: 'st-fikri', detail: {}, created_at: TS(-4, 2) },
+    ],
   };
 
   var cocok = function (nilai, ekspr) {

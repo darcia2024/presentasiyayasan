@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-11187566';
+const SW_VERSION   = 'perisa-v1.1.0-a9118f4e';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -21,7 +21,7 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/tokens.css?v=b4377e2e',
-  '/prototype.css?v=e3e7868e',
+  '/prototype.css?v=7fe7db91',
   '/prototype-mobile.css?v=24545f83',
   '/tema.css?v=da1944d4',
   '/vendor/fonts/inter-latin.woff2',
@@ -36,6 +36,8 @@ const SHELL_ASSETS = [
   '/js/ui/router.js',
   '/js/ui/kelas-saya.js',
   '/js/core/kelas-client.js',
+  '/js/ui/pdf-aman.js',
+  '/js/core/log-akses.js',
   '/js/ui/course.js',
   '/js/ui/library.js',
   '/js/ui/shell.js',

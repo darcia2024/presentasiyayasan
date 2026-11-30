@@ -11,12 +11,14 @@
 import { getSupabaseClient, bacaSesi } from './supabase-client.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import { normalkanLinkEmbed, SEMATAN_EMBED, embedBelumTersedia } from './onedrive.js';
+import { catatBukaMateri } from './log-akses.js';
 
 const TABEL_MODUL = 'modul';
 const TABEL_PELAJARAN = 'pelajaran';
 const TABEL_MUFRODAT = 'mufrodat';
 const TABEL_DOKUMEN = 'dokumen';
 const BUCKET_MEDIA = 'kurikulum-media';
+const BUCKET_DOKUMEN = 'kurikulum-dokumen';
 const BUCKET_VIDEO = 'kurikulum-video';
 const BUCKET_PPT = 'kurikulum-ppt';
 
@@ -526,6 +528,7 @@ export async function ambilUrlPpt(pelajaranId) {
     }
     throw new Error(pesan || 'Gagal membuka materi PPT.');
   }
+  catatBukaMateri('ppt', pelajaranId);
   return data;
 }
 
@@ -535,7 +538,7 @@ export async function daftarDokumen(jenjang) {
   const client = getSupabaseClient();
   const { data, error } = await client
     .from(TABEL_DOKUMEN)
-    .select('id, jenjang, judul, deskripsi, penyusun, file_url, status, urutan')
+    .select('id, jenjang, judul, deskripsi, penyusun, file_url, file_path, status, urutan')
     .eq('jenjang', jenjang)
     .order('urutan', { ascending: true });
   lemparJikaError(error, 'Gagal memuat daftar dokumen');
@@ -549,7 +552,8 @@ export async function simpanDokumen(dokumen) {
     judul: dokumen.judul,
     deskripsi: dokumen.deskripsi || null,
     penyusun: dokumen.penyusun || 'Umi Elly',
-    file_url: dokumen.file_url,
+    file_url: dokumen.file_url || null,
+    file_path: dokumen.file_path || null,
     urutan: dokumen.urutan ?? 0,
   };
   if (dokumen.id) {
@@ -581,17 +585,22 @@ export async function ubahStatusDokumen(dokumenId, status) {
   return data;
 }
 
-/** PDF diunggah ke bucket publik yang sama dengan gambar/audio mufrodat. */
-export async function unggahDokumenPdf(file) {
-  const path = `dokumen/${crypto.randomUUID()}.pdf`;
+/**
+ * PDF diunggah ke bucket PRIVAT kurikulum-dokumen (Tahap 3, 30 Nov 2026),
+ * di folder jenjangnya — kebijakan storage memeriksa izin publikasi per
+ * jenjang dari nama folder itu. Yang dikembalikan PATH, bukan URL: tidak
+ * ada URL publik; pembaca mendapat URL bertanda tangan berumur pendek dari
+ * Edge Function buka-dokumen, yang sekaligus mencatat siapa membuka apa.
+ */
+export async function unggahDokumenPdf(file, jenjang) {
+  const path = `${jenjang}/${crypto.randomUUID()}.pdf`;
   const client = getSupabaseClient();
-  const { error } = await client.storage.from(BUCKET_MEDIA).upload(path, file, {
-    cacheControl: '31536000',
+  const { error } = await client.storage.from(BUCKET_DOKUMEN).upload(path, file, {
+    contentType: 'application/pdf',
     upsert: false,
   });
   lemparJikaError(error, 'Gagal mengunggah PDF');
-  const { data } = client.storage.from(BUCKET_MEDIA).getPublicUrl(path);
-  return data.publicUrl;
+  return path;
 }
 
 /* -------------------------------------------------------- VALIDASI TERBIT */

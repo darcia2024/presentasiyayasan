@@ -19,6 +19,7 @@ import { playTone, showToast } from '../core/feedback.js';
 import { bacaSesi } from '../core/supabase-client.js';
 import { ambilUrlPpt } from '../core/curriculum-client.js';
 import { bukaPemutarPpt } from './ppt-player.js';
+import { catatBukaMateri } from '../core/log-akses.js';
 
 /** Ikon dan perilaku klik untuk tiap status pelajaran. */
 const LESSON_STATUS = {
@@ -122,6 +123,7 @@ function tombolPpt(lesson) {
     btn.addEventListener('click', (e) => {
       // Tanpa ini, klik tombol ikut membuka/menutup barisnya.
       e.stopPropagation();
+      catatBukaMateri('ppt_embed', lesson.id);
       bukaPemutarPpt({ judul: lesson.name, url: lesson.pptEmbed });
     });
     return btn;

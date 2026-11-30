@@ -69,6 +69,10 @@ verify_jwt = false
 [functions.video-signed-url]
 verify_jwt = false
 
+# Tahap 3 (30 Nov 2026): satu-satunya jalan membaca PDF di bucket privat.
+[functions.buka-dokumen]
+verify_jwt = false
+
 [functions.ppt-signed-url]
 verify_jwt = false
 

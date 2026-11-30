@@ -1404,8 +1404,11 @@ function renderFormDokumen(body) {
   const bidangFile = buatEl('div', 'studio-field');
   bidangFile.appendChild(buatEl('label', 'studio-label', 'Berkas PDF'));
   const kotak = buatEl('div', 'studio-media-box');
+  // Tahap 3 (30 Nov 2026): PDF di bucket privat; yang disimpan path-nya.
+  kotak.dataset.path = f.file_path || '';
   kotak.dataset.url = f.file_url || '';
-  const statusTeks = buatEl('span', 'studio-media-status', f.file_url ? 'Sudah ada berkas' : 'Belum ada berkas');
+  const adaBerkas = !!(f.file_path || f.file_url);
+  const statusTeks = buatEl('span', 'studio-media-status', adaBerkas ? 'Sudah ada berkas' : 'Belum ada berkas');
   kotak.appendChild(statusTeks);
   const inputFile = document.createElement('input');
   inputFile.type = 'file';
@@ -1416,8 +1419,7 @@ function renderFormDokumen(body) {
       const file = inputFile.files[0];
       if (!file) return;
       statusTeks.textContent = 'Mengunggah…';
-      const url = await unggahDokumenPdf(file);
-      kotak.dataset.url = url;
+      kotak.dataset.path = await unggahDokumenPdf(file, f.jenjang);
       statusTeks.textContent = 'Berhasil diunggah';
       showToast('PDF berhasil diunggah.');
     }, 'Gagal mengunggah PDF.'),
@@ -1432,16 +1434,17 @@ function renderFormDokumen(body) {
   btnSimpan.addEventListener('click', () =>
     jalankan(async () => {
       const judul = $('studioDokumenJudul').value.trim();
-      const fileUrl = kotak.dataset.url;
+      const filePath = kotak.dataset.path;
       if (!judul) { showToast('Judul dokumen wajib diisi.'); return; }
-      if (!fileUrl) { showToast('Unggah berkas PDF-nya dulu.'); return; }
+      if (!filePath && !kotak.dataset.url) { showToast('Unggah berkas PDF-nya dulu.'); return; }
       await simpanDokumen({
         id: f.id,
         jenjang: f.jenjang,
         judul,
         penyusun: $('studioDokumenPenyusun').value.trim() || 'Umi Elly',
         deskripsi: $('studioDokumenDeskripsi').value.trim(),
-        file_url: fileUrl,
+        file_path: filePath || null,
+        file_url: filePath ? null : kotak.dataset.url,
       });
       showToast('Dokumen disimpan.');
       playTone(560, 'sine', 0.1, 0.06);

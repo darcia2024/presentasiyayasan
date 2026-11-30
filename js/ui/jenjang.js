@@ -38,6 +38,7 @@ import { muatSertifikatSantri } from './sertifikat-santri.js';
 import { bacaSesi } from '../core/supabase-client.js';
 import { ikon, kosongkan } from '../core/html.js';
 import { pasangKotakPpt, bersihkanKotakPpt } from './ppt-kotak.js';
+import { catatBukaMateri } from '../core/log-akses.js';
 
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
 const NAMA_PERAN_STAFF = { pengajar: 'Pengajar', pengurus: 'Super Admin', superadmin: 'Super Admin' };
@@ -87,6 +88,7 @@ async function pilihPelajaran(lesson) {
   const masihBerlaku = () => giliran === giliranPilih && giliranJenjang === giliranTerakhir;
 
   silabusKini.forEach((s) => s.lessons.forEach((l) => { l.active = l === lesson; }));
+  catatBukaMateri('pelajaran', lesson.id); // Tahap 3: log akses materi
   setText('currentVideoSubtitle', lesson.name);
   sembunyikanVideoPelajaran();
   pasangKotakPpt(lesson, { sesudahUbah: gambarUlangSilabus });
