@@ -1,64 +1,101 @@
-# Peran Akun PERISA
+# Peran Akun & Akses Materi PERISA
 
-**Keputusan pemilik, 24 Oktober 2026.** Hanya tiga jenis akun:
+**Diperbarui 30 November 2026** (revisi kebutuhan Umi Elly: akun individual,
+persetujuan Super Admin, izin materi, perlindungan HAKI). Menggantikan versi
+24 Oktober 2026 yang masih berbasis nomor WA + PIN.
 
-| Peran | Siapa | Dibuat oleh | Layar pertama sesudah login |
+Prinsipnya satu: **Umi mengajar guru, guru mengajar murid, dan setiap akses
+materi dikonfirmasi Umi lebih dulu.**
+
+## Jenis akun
+
+| Peran | Siapa | Cara mendapat akun | Layar pertama |
 |---|---|---|---|
-| **Super Admin** | Umi Elly, Prima (2 orang) | Pengembang, lewat `tools/daftarkan-akun-awal.js` | Dashboard Yayasan |
-| **Guru / Pengajar** | 3 guru internal (+ guru mitra TPA bila ada) | Super Admin, dari **Panel → Guru → + Daftarkan Guru** | Dashboard Guru |
-| **Wali** | Sesuai kebutuhan | Super Admin, dari **Panel → Santri & Wali** | Dashboard Wali |
+| **Super Admin** | Umi Elly (+ Prima bila perlu) | Dibuat pengembang (Authentication → Users, lalu diangkat lewat SQL). Tidak bisa dibuat dari aplikasi. | Dashboard Yayasan |
+| **Guru** | Guru internal & guru mitra | Mendaftar sendiri di layar masuk (**Daftar → Guru**), lalu disetujui Umi | Dashboard Guru |
+| **Santri** | Murid yang punya email sendiri | Mendaftar sendiri (**Daftar → Santri**, pilih jenjang), lalu disetujui Umi | Kurikulum |
+| **Wali** | Orang tua santri SD yang belum punya akun | Mendaftar sendiri (**Daftar → Wali**) atau didaftarkan Umi dari Panel | Dashboard Wali |
 
-Peran lama **`pengurus`** dilebur ke Super Admin oleh migrasi
-`20261024000004_peran_superadmin.sql`. Sesudah migrasi itu, basis data hanya
-menerima `superadmin` dan `pengajar`.
+Semua akun masuk dengan **email + password** (Supabase Auth). Akun lama yang
+dulu memakai nomor WA + PIN diaktifkan sekali lewat **"Punya akun lama?
+Aktifkan di sini"** di layar masuk.
 
-Akun Super Admin **sengaja tidak bisa dibuat dari Panel**: wewenangnya
-mencakup data seluruh santri, jadi pembuatannya dilakukan sadar-sadar di luar
-aplikasi. Edge Function `daftarkan-guru` selalu menulis peran `pengajar` —
-tidak ada pilihan peran yang dikirim dari peramban.
+## Status akun
 
-Guru mitra (kategori `eksternal`) tetap ada: hanya melihat materi ajar, tidak
-melihat santri, absensi, atau sertifikat walau ditugaskan ke kelas.
+`menunggu` → (Umi) `aktif` / `ditolak`; `aktif` → `ditangguhkan` / `nonaktif`;
+yang ditangguhkan/nonaktif/ditolak bisa `aktif` kembali. Semua lewat
+**Panel → Akun & Persetujuan**, tercatat di `audit_log`. Akun yang tidak
+`aktif` tidak bisa membuka apa pun — diperiksa basis data di setiap
+permintaan, jadi penangguhan berlaku seketika.
 
----
+## Akses materi
 
-## Langkah menyalakan (urut)
+| Siapa | Bagaimana mendapat akses | Diatur di |
+|---|---|---|
+| **Guru** | Melihat **judul** modul terbit di Dashboard Guru → **Akses Materi**, menekan **Minta Akses**. Isinya baru terbuka setelah Umi menyetujui. Umi juga bisa memberi izin langsung. | Panel → **Guru** (antrean "Permintaan akses materi", tombol **Izin Materi** per guru) |
+| **Santri / Wali** | Menu **Kelas Saya** → **Minta Masuk** ke kelas yang dibuka. Setelah Umi menyetujui, modul yang dihubungkan ke kelas itu terbuka (hanya yang terbit). | Panel → **Kelas** (antrean "Permintaan masuk kelas", centang **Terima permintaan masuk**, tombol **Materi Kelas**) |
 
-Kode frontend aman diterbitkan **sebelum** langkah-langkah ini: selama
-migrasi belum dijalankan, akun berperan `pengurus` tetap diperlakukan sebagai
-Super Admin.
+Jenis izin guru:
 
-1. **Jalankan migrasi** `supabase/migrations/20261024000004_peran_superadmin.sql`
-   di SQL Editor Supabase. Semua akun `pengurus` naik jadi `superadmin` dan
-   tercatat di `audit_log` (`aksi = 'lebur_peran_pengurus'`).
+- **Akses materi** — membuka & mengajarkan.
+- **Publikasi** — menyusun, mengubah, dan menerbitkan (sekaligus membuka).
 
-2. **Terbitkan Edge Function baru** dan fungsi yang memakai pesan izin baru:
+Cakupan izin: satu modul, satu jenjang, atau semua materi. Izin bisa diberi
+**tanggal berakhir** dan **dicabut** kapan saja; pencabutan berlaku seketika
+dan riwayatnya tetap tersimpan. Keanggotaan kelas santri juga bisa diberi
+tanggal berakhir saat disetujui.
 
-   ```bash
-   supabase functions deploy daftarkan-guru
-   supabase functions deploy daftarkan-wali-santri daftarkan-santri-kelas atur-kategori-guru terbitkan-sertifikat auth-atur-pin
-   ```
+Satu sumber keputusan di basis data: fungsi `akses_modul(akun, modul)`
+(migrasi `20261130000002_izin_kelas.sql`). RLS tabel materi dan Edge Function
+video/PPT/kuis/dokumen semuanya memakainya.
 
-3. **Buat akun Super Admin** untuk Umi Elly dan Prima (dijalankan dari mesin
-   yang `.env`-nya berisi `SUPABASE_SERVICE_ROLE_KEY`; nomor & PIN diisi
-   sendiri, jangan dikirim lewat chat):
+## Perlindungan materi (HAKI)
 
-   ```bash
-   node tools/daftarkan-akun-awal.js staff 62812XXXXXXX "Umi Elly" --pin <PIN> superadmin
-   node tools/daftarkan-akun-awal.js staff 62813XXXXXXX "Prima" --pin <PIN> superadmin
-   ```
+- **PDF** disimpan di bucket privat `kurikulum-dokumen`. Satu-satunya jalan
+  membacanya adalah Edge Function `buka-dokumen`: periksa akses → catat log →
+  URL berumur 90 detik. Penampilnya menggambar halaman dengan **watermark
+  nama, email, dan waktu** di dalam gambarnya, tanpa tombol unduh/cetak.
+- **Video & PPT** diberi watermark yang sama (nama, email, tanggal); PPT
+  mendapat lapisan watermark berulang di atas slide.
+- **Log akses**: setiap pembukaan dokumen, pelajaran, video, dan PPT tercatat
+  (`log_akses_materi`). Umi membacanya di **Panel → Aktivitas**, bersama
+  jejak tindakan (persetujuan, izin, permintaan kelas).
+- **Ketentuan penggunaan materi**: disetujui saat mendaftar. Umi bisa
+  menerbitkan versi baru di **Panel → Akun & Persetujuan → Ketentuan**;
+  setiap pengguna (selain Super Admin) wajib menyetujui versi terbaru saat
+  membuka aplikasi berikutnya, atau keluar.
 
-4. **Daftarkan 3 guru** — masuk sebagai Umi Elly atau Prima → Panel → tab
-   **Guru** → **+ Daftarkan Guru**. Lalu tab **Kelas** → pilih pengajar tiap kelas.
+**Batas yang jujur:** tangkapan layar dan rekaman layar tidak bisa dicegah
+100%. Yang dijamin: setiap salinan membawa identitas akun pembukanya, dan
+pembukaannya tercatat. Tautan PPT OneDrive (embed) tetap bisa dibuka siapa
+pun yang memegang tautannya — untuk materi rahasia, unggah sebagai PDF.
 
-5. **Nonaktifkan akun uji** setelah akun asli bisa dipakai (dinonaktifkan,
-   bukan dihapus — riwayat pertemuan & audit tetap utuh):
+## Migrasi terkait (urut)
 
-   ```sql
-   update staff set aktif = false
-   where nama in ('Pengurus Uji Coba', 'Tester Pengurus');
-   ```
+| Migrasi | Isi |
+|---|---|
+| `20261130000001_akun_individual.sql` | Tabel `akun`, pendaftaran sendiri, Custom Access Token Hook |
+| `20261130000002_izin_kelas.sql` | `izin`, `kelas_materi`, `permintaan_kelas`, RLS materi baru |
+| `20261130000003_permintaan_izin_guru.sql` | Guru meminta akses; izin otomatis awal dicabut |
+| `20261130000004_dokumen_privat_log.sql` | Bucket PDF privat, `log_akses_materi` |
+| `20261130000005_ketentuan_ulang.sql` | Persetujuan ulang ketentuan |
 
-   Akun pengajar yang sudah ada (**Ustazah Afida**, **Ustaz Rahman (Guru Mitra
-   TPA Gorontalo)**) diputuskan satu per satu: kalau itu akun guru sungguhan,
-   biarkan aktif dan hitung sebagai bagian dari 3 guru.
+## Menguji alur lengkap
+
+```bash
+npm run test:sql
+```
+
+Menjalankan `tests/sql/alur-izin-kelas.sql` ke basis data sungguhan (butuh
+`SUPABASE_DB_URL` di `.env`) dalam satu transaksi yang **selalu dibatalkan**:
+guru & santri mendaftar → Umi menyetujui → guru meminta akses → santri masuk
+kelas → log tercatat → izin dicabut / keanggotaan berakhir / akun
+ditangguhkan → akses tertutup. Tidak ada data uji yang tertinggal.
+
+## Yang masih perlu disiapkan
+
+- **SMTP sendiri** (mis. Resend) supaya "Lupa password" dan email konfirmasi
+  sampai ke guru/santri. Sampai itu ada, *Confirm email* dimatikan.
+- **Teks ketentuan final** dari Umi (versi 1 masih draf pengembang).
+- Akun uji **Pengurus Uji Coba** dan **Tester Pengurus** masih aktif sebagai
+  Super Admin — nonaktifkan dari Panel → Akun bila tidak dipakai lagi.

@@ -34,11 +34,11 @@
 <div class="tut-kepala" id="atas">
   <div class="wadah">
     <h1>Panduan memakai aplikasi PERISA</h1>
-    <p class="lead">Langkah demi langkah untuk Super Admin, guru, dan wali. Mulai dari peran Anda, lalu buka bagian yang sedang dibutuhkan. Tekan gambar mana pun untuk memperbesarnya.</p>
+    <p class="lead">Langkah demi langkah untuk Super Admin, guru, santri, dan wali. Mulai dari peran Anda, lalu buka bagian yang sedang dibutuhkan. Tekan gambar mana pun untuk memperbesarnya. Sebagian gambar masih menampilkan tampilan lama; langkah tertulisnya yang berlaku.</p>
     <ul class="tut-peran">
-      <li><a href="#super-admin"><strong>Saya Super Admin</strong><span>Mengurus santri, guru, kelas, infaq, sertifikat, dan materi.</span></a></li>
-      <li><a href="#guru"><strong>Saya guru</strong><span>Menayangkan materi, mencatat pertemuan, dan mengisi absensi.</span></a></li>
-      <li><a href="#wali"><strong>Saya wali</strong><span>Melihat kabar, sertifikat, dan materi ananda.</span></a></li>
+      <li><a href="#super-admin"><strong>Saya Super Admin</strong><span>Menyetujui akun, memberi izin materi, mengurus kelas, infaq, sertifikat, dan materi.</span></a></li>
+      <li><a href="#guru"><strong>Saya guru</strong><span>Meminta akses materi, menayangkannya, mencatat pertemuan, dan mengisi absensi.</span></a></li>
+      <li><a href="#kelas-saya"><strong>Saya santri atau wali</strong><span>Masuk kelas, membuka materi, dan melihat kabar ananda.</span></a></li>
     </ul>
   </div>
 </div>
@@ -50,14 +50,14 @@
       <summary>Daftar isi</summary>
       <div class="tut-cari" hidden id="tutCariWadah">
         <label for="tutCari">Cari topik</label>
-        <input type="search" id="tutCari" placeholder="mis. PIN, absensi, PPT" autocomplete="off">
+        <input type="search" id="tutCari" placeholder="mis. password, izin, absensi" autocomplete="off">
         <p class="tut-cari-kosong" id="tutCariKosong" hidden>Topik itu tidak ditemukan.</p>
       </div>
       <nav aria-label="Daftar isi panduan" id="tutNav">
         <p class="tut-grup">Mulai</p>
         <ul>
-          <li><a href="#masuk">Masuk ke aplikasi</a></li>
-          <li><a href="#ganti-pin">Mengganti PIN</a></li>
+          <li><a href="#masuk">Daftar &amp; masuk</a></li>
+          <li><a href="#ganti-pin">Mengganti password</a></li>
           <li><a href="#menu">Mengenal menu</a></li>
           <li><a href="#pasang-hp">Memasang di HP</a></li>
         </ul>
@@ -65,6 +65,10 @@
         <ul>
           <li><a href="#super-admin">Dashboard Yayasan</a></li>
           <li><a href="#panel">Panel Super Admin</a></li>
+          <li><a href="#persetujuan-akun">Menyetujui akun</a></li>
+          <li><a href="#izin-guru">Izin materi guru</a></li>
+          <li><a href="#permintaan-kelas">Permintaan masuk kelas</a></li>
+          <li><a href="#aktivitas">Aktivitas &amp; ketentuan</a></li>
           <li><a href="#daftar-keluarga">Mendaftarkan wali &amp; santri</a></li>
           <li><a href="#kelola-santri">Mengelola data santri</a></li>
           <li><a href="#daftar-guru">Mendaftarkan guru</a></li>
@@ -84,6 +88,7 @@
         <p class="tut-grup">Guru</p>
         <ul>
           <li><a href="#guru">Dashboard Guru</a></li>
+          <li><a href="#akses-materi">Meminta akses materi</a></li>
           <li><a href="#tayang">Menayangkan materi</a></li>
           <li><a href="#lembar">Mencatat pertemuan</a></li>
           <li><a href="#riwayat">Riwayat kelas</a></li>
@@ -92,6 +97,7 @@
         <p class="tut-grup">Wali</p>
         <ul>
           <li><a href="#wali">Dashboard Wali</a></li>
+          <li><a href="#kelas-saya">Kelas Saya</a></li>
           <li><a href="#materi-ananda">Materi ananda</a></li>
         </ul>
         <p class="tut-grup">Belajar &amp; umum</p>
@@ -111,43 +117,43 @@
     <p class="tut-bagian">Mulai</p>
 
     <section id="masuk" class="tut-topik">
-      <h2>Masuk ke aplikasi</h2>
-      <p>Akun tidak dibuat sendiri. Super Admin yang mendaftarkan nomor WhatsApp Anda dan memberikan PIN. Santri jenjang SD memakai akun walinya.</p>
+      <h2>Daftar &amp; masuk</h2>
+      <p>Setiap orang punya akun sendiri dan masuk dengan <b>email dan password</b>. Guru, santri, dan wali mendaftar sendiri; akunnya baru bisa dipakai setelah disetujui Umi.</p>
+      <h3>Mendaftar (pertama kali)</h3>
       <ol class="langkah">
-        <li>Buka alamat aplikasi PERISA di Chrome atau Safari.</li>
-        <li>Ketik nomor WhatsApp yang terdaftar di kolom <b>Nomor WhatsApp</b>.</li>
-        <li>Ketik PIN di kolom <b>PIN</b>. Tekan ikon mata kalau ingin melihat angka yang sudah diketik.</li>
-        <li>Tekan <b>Masuk</b>. Aplikasi langsung membuka layar sesuai peran Anda.</li>
+        <li>Buka alamat aplikasi PERISA di Chrome atau Safari, lalu tekan <b>Daftar akun baru</b>.</li>
+        <li>Pilih <b>Saya mendaftar sebagai</b>: Guru, Santri, atau Wali. Santri memilih jenjangnya.</li>
+        <li>Isi nama lengkap, email, dan password (minimal 8 karakter, berisi huruf dan angka).</li>
+        <li>Baca ketentuan penggunaan materi, centang persetujuannya, lalu tekan <b>Daftar</b>.</li>
+        <li>Layar menampilkan <b>Menunggu persetujuan</b>. Setelah Umi menyetujui, masuk dengan email dan password tadi.</li>
       </ol>
-      <figure class="layar layar--sempit">
-        <a href="tutorial-assets/masuk.jpg"><img src="tutorial-assets/masuk.jpg" width="1280" height="800" alt="Halaman Masuk ke PERISA dengan kolom Nomor WhatsApp, kolom PIN, dan tombol Masuk."></a>
-        <figcaption>Satu halaman masuk untuk semua peran.</figcaption>
-      </figure>
+      <h3>Masuk</h3>
+      <ol class="langkah">
+        <li>Isi <b>Email</b> dan <b>Password</b>. Tekan ikon mata untuk melihat password yang diketik.</li>
+        <li>Tekan <b>Masuk</b>. Aplikasi membuka layar sesuai peran Anda.</li>
+      </ol>
       <table class="tut-tabel">
         <caption>Layar pertama sesudah masuk</caption>
         <thead><tr><th scope="col">Peran</th><th scope="col">Layar pertama</th></tr></thead>
         <tbody>
           <tr><td>Super Admin</td><td>Dashboard Yayasan</td></tr>
           <tr><td>Guru</td><td>Dashboard Guru</td></tr>
+          <tr><td>Santri</td><td>Kurikulum</td></tr>
           <tr><td>Wali</td><td>Dashboard Wali</td></tr>
         </tbody>
       </table>
-      <p class="catatan"><strong>Hati-hati salah PIN.</strong> Akun terkunci selama 15 menit setelah 5 kali salah. Kalau lupa PIN, jangan terus mencoba. Hubungi Super Admin.</p>
+      <p class="catatan"><strong>Punya akun lama (nomor WA + PIN)?</strong> Tekan <b>Punya akun lama? Aktifkan di sini</b>, isi nomor WhatsApp dan PIN lama sekali saja, lalu pilih email dan password baru. Setelah itu selalu masuk dengan email.</p>
+      <p class="catatan"><strong>Ketentuan materi.</strong> Kalau yayasan memperbarui ketentuan penggunaan materi, layar ketentuan muncul saat Anda membuka aplikasi. Baca, centang, lalu tekan <b>Setuju &amp; Lanjutkan</b>. Tanpa persetujuan, aplikasi tidak bisa dipakai.</p>
     </section>
 
     <section id="ganti-pin" class="tut-topik">
-      <h2>Mengganti PIN</h2>
-      <p>Sebaiknya ganti PIN awal dari Super Admin dengan PIN pilihan Anda sendiri.</p>
+      <h2>Mengganti password</h2>
       <ol class="langkah">
-        <li>Tekan <b>Ganti PIN</b> di menu samping. Di HP, menu ini ada di menu lengkap, lewat tombol garis tiga di kiri atas.</li>
-        <li>Isi <b>PIN sekarang</b>.</li>
-        <li>Isi <b>PIN baru</b> dengan 6 sampai 12 angka yang tidak berurutan dan tidak berulang.</li>
-        <li>Ketik sekali lagi di <b>Ulangi PIN baru</b>.</li>
-        <li>Tekan <b>Simpan PIN Baru</b>.</li>
+        <li>Tekan <b>Ganti Password</b> di menu samping atau di menu profil (nama Anda di kiri atas). Di HP, menu ini ada di menu lengkap, lewat tombol garis tiga di kiri atas.</li>
+        <li>Isi <b>Password baru</b> (minimal 8 karakter, berisi huruf dan angka), lalu ketik sekali lagi.</li>
+        <li>Tekan <b>Simpan</b>.</li>
       </ol>
-      <figure class="layar layar--sempit">
-        <a href="tutorial-assets/ganti-pin.jpg"><img src="tutorial-assets/ganti-pin.jpg" width="1280" height="800" loading="lazy" alt="Jendela Ganti PIN dengan kolom PIN sekarang, PIN baru, Ulangi PIN baru, dan tombol Simpan PIN Baru."></a>
-      </figure>
+      <p class="catatan"><strong>Lupa password?</strong> Hubungi Super Admin. Pengiriman tautan reset lewat email baru aktif setelah yayasan memasang layanan email sendiri.</p>
     </section>
 
     <section id="menu" class="tut-topik">
@@ -162,6 +168,7 @@
           <tr><td>Dashboard Guru</td><td>Kelas yang diampu, absensi, dan lembar pertemuan</td><td>Guru, Super Admin</td></tr>
           <tr><td>Dashboard Wali</td><td>Kabar, sertifikat, dan materi ananda</td><td>Wali</td></tr>
           <tr><td>Kurikulum Bahasa Arab</td><td>Membuka materi per bab</td><td>Semua</td></tr>
+          <tr><td>Kelas Saya</td><td>Melihat kelas dan meminta masuk kelas</td><td>Santri, Wali</td></tr>
           <tr><td>Materi Saya</td><td>Jalan pintas ke tiap modul</td><td>Semua</td></tr>
           <tr><td>Mufrodat &amp; Pelafalan</td><td>Kartu kosakata dan suaranya</td><td>Semua</td></tr>
           <tr><td>Simulasi Percakapan Suara</td><td>Latihan berbicara bahasa Arab</td><td>Semua</td></tr>
@@ -228,25 +235,73 @@
 
     <section id="panel" class="tut-topik">
       <h2>Panel Super Admin</h2>
-      <p>Buka lewat menu <b>Panel Otoritas Yayasan</b>. Panel ini punya tujuh tab.</p>
+      <p>Buka lewat menu <b>Panel Otoritas Yayasan</b>. Panel ini punya sembilan tab.</p>
       <figure class="layar">
         <a href="tutorial-assets/panel-ringkasan.jpg"><img src="tutorial-assets/panel-ringkasan.jpg" width="1280" height="800" loading="lazy" alt="Panel Super Admin tab Ringkasan dengan tombol Aksi Cepat dan daftar Perlu Perhatian."></a>
         <figcaption>Tab Ringkasan: tombol Aksi Cepat membuka tugas yang paling sering dikerjakan.</figcaption>
       </figure>
       <dl class="tut-istilah">
         <div><dt>Ringkasan</dt><dd>Aksi cepat, urusan yang perlu perhatian, dan pertemuan terbaru.</dd></div>
+        <div><dt>Akun &amp; Persetujuan</dt><dd>Menyetujui pendaftaran, menangguhkan atau menonaktifkan akun, dan ketentuan materi.</dd></div>
         <div><dt>Santri &amp; Wali</dt><dd>Mendaftarkan keluarga, memilih kelas, dan mengatur status.</dd></div>
-        <div><dt>Guru</dt><dd>Mendaftarkan guru dan mengatur kategorinya.</dd></div>
-        <div><dt>Kelas</dt><dd>Membuat kelas, memilih pengajar, dan mendaftarkan santri per kelas.</dd></div>
+        <div><dt>Guru</dt><dd>Permintaan akses materi, izin materi per guru, dan kategori guru.</dd></div>
+        <div><dt>Kelas</dt><dd>Permintaan masuk kelas, materi kelas, pengajar, dan daftar santri.</dd></div>
         <div><dt>Infaq</dt><dd>Mencatat dan memverifikasi infaq.</dd></div>
         <div><dt>Sertifikat</dt><dd>Menerbitkan sertifikat level 1 sampai 12.</dd></div>
         <div><dt>Laporan</dt><dd>Melihat dan mengunduh kehadiran per kelas.</dd></div>
+        <div><dt>Aktivitas</dt><dd>Siapa membuka materi apa, dan jejak tindakan Super Admin.</dd></div>
       </dl>
-      <p class="catatan"><strong>Urutan untuk pertama kali.</strong> Daftarkan guru, buat kelas dan pilih pengajarnya, lalu daftarkan santri ke kelas tersebut.</p>
+      <p class="catatan"><strong>Urutan untuk pertama kali.</strong> Setujui akun guru yang mendaftar, beri izin materinya, buat kelas dan pilih pengajarnya, hubungkan materi ke kelas, lalu buka kelas untuk permintaan masuk santri.</p>
+    </section>
+
+    <section id="persetujuan-akun" class="tut-topik">
+      <h2>Menyetujui akun</h2>
+      <p>Orang yang mendaftar sendiri belum bisa membuka apa pun sampai Anda menyetujuinya.</p>
+      <ol class="langkah">
+        <li>Buka tab <b>Akun &amp; Persetujuan</b>. Pendaftaran baru ada di <b>Menunggu persetujuan</b>.</li>
+        <li>Periksa nama, peran yang diminta, dan email-nya.</li>
+        <li>Tekan <b>Setujui</b>, atau <b>Tolak</b> lalu tuliskan alasannya.</li>
+      </ol>
+      <p>Akun yang sudah aktif bisa <b>Tangguhkan</b> (sementara) atau <b>Nonaktifkan</b>, dan diaktifkan kembali kapan saja. Perubahan berlaku seketika dan tercatat di tab Aktivitas.</p>
+    </section>
+
+    <section id="izin-guru" class="tut-topik">
+      <h2>Izin materi guru</h2>
+      <p>Guru tidak bisa membuka isi materi apa pun tanpa izin dari Anda. Ada dua jalan:</p>
+      <ol class="langkah">
+        <li><b>Guru meminta.</b> Permintaan muncul di tab <b>Guru</b>, bagian <b>Permintaan akses materi</b>. Tekan <b>Setujui</b> (boleh diisi tanggal berakhir) atau <b>Tolak</b> dengan alasan.</li>
+        <li><b>Anda memberi langsung.</b> Tekan <b>Izin Materi</b> di baris guru, pilih jenis izin dan cakupannya, lalu tekan <b>Beri Izin</b>.</li>
+      </ol>
+      <table class="tut-tabel">
+        <thead><tr><th scope="col">Jenis izin</th><th scope="col">Artinya</th></tr></thead>
+        <tbody>
+          <tr><td>Akses materi</td><td>Membuka dan mengajarkan materi</td></tr>
+          <tr><td>Publikasi</td><td>Menyusun, mengubah, dan menerbitkan materi (sekaligus membuka)</td></tr>
+        </tbody>
+      </table>
+      <p>Cakupan bisa satu modul, satu jenjang, atau semua materi. Tekan <b>Cabut</b> di daftar izin untuk menutupnya seketika; riwayatnya tetap tersimpan.</p>
+    </section>
+
+    <section id="permintaan-kelas" class="tut-topik">
+      <h2>Permintaan masuk kelas</h2>
+      <p>Santri hanya melihat modul yang terhubung ke kelasnya. Atur di tab <b>Kelas</b>:</p>
+      <ol class="langkah">
+        <li>Tekan <b>Materi Kelas</b> di baris kelas, lalu centang modul yang dipelajari kelas itu.</li>
+        <li>Centang <b>Terima permintaan masuk</b> supaya kelas tampil di menu <b>Kelas Saya</b> santri dan wali sejenjang.</li>
+        <li>Permintaan muncul di bagian <b>Permintaan masuk kelas</b>. Tekan <b>Setujui</b> (boleh diisi tanggal berakhir keanggotaan) atau <b>Tolak</b> dengan alasan.</li>
+      </ol>
+    </section>
+
+    <section id="aktivitas" class="tut-topik">
+      <h2>Aktivitas &amp; ketentuan</h2>
+      <p>Tab <b>Aktivitas</b> mencatat setiap pembukaan dokumen PDF, pelajaran, video, dan PPT: siapa, materi apa, kapan. Cari nama atau judul di kolom pencarian. Di bawahnya ada <b>Jejak tindakan</b>: persetujuan akun, izin, dan permintaan kelas.</p>
+      <p>Teks ketentuan penggunaan materi diatur di tab <b>Akun &amp; Persetujuan</b>, bagian <b>Ketentuan penggunaan materi</b>. Ubah teksnya lalu tekan <b>Terbitkan Versi Baru</b>; semua guru, santri, dan wali wajib menyetujuinya lagi saat membuka aplikasi.</p>
+      <p class="catatan"><strong>Watermark.</strong> Dokumen PDF, video, dan PPT menampilkan nama, email, dan tanggal orang yang membukanya. Tangkapan layar tetap mungkin, tetapi setiap salinan membawa identitas pembukanya.</p>
     </section>
 
     <section id="daftar-keluarga" class="tut-topik">
       <h2>Mendaftarkan wali &amp; santri</h2>
+      <p>Wali dan santri juga bisa mendaftar sendiri. Formulir ini untuk keluarga yang perlu dibantu; akunnya berbasis nomor WA + PIN dan diaktifkan dengan email lewat <b>Punya akun lama? Aktifkan di sini</b>.</p>
       <p class="catatan"><strong>Sebelum mulai.</strong> Pastikan wali sudah diberi tahu dan menyetujui Kebijakan Privasi. Persetujuan ini menjadi dasar yayasan mengolah data anaknya.</p>
       <ol class="langkah">
         <li>Buka tab <b>Santri &amp; Wali</b>.</li>
@@ -286,6 +341,7 @@
 
     <section id="daftar-guru" class="tut-topik">
       <h2>Mendaftarkan guru</h2>
+      <p class="catatan"><strong>Biasanya tidak perlu.</strong> Guru kini mendaftar sendiri lalu Anda setujui di tab <b>Akun &amp; Persetujuan</b>. Formulir di bawah membuat akun berbasis nomor WA + PIN untuk guru yang tidak bisa mendaftar sendiri; guru itu lalu mengaktifkannya dengan email lewat <b>Punya akun lama? Aktifkan di sini</b>.</p>
       <ol class="langkah">
         <li>Buka tab <b>Guru</b>.</li>
         <li>Tekan <b>+ Daftarkan Guru</b>.</li>
@@ -472,7 +528,7 @@
 
     <section id="dokumen" class="tut-topik">
       <h2>Dokumen PDF</h2>
-      <p>Silabus dan modul PDF diunggah lewat <b>Studio Kurikulum</b>, tombol <b>Dokumen PDF</b>. Dokumen yang terbit muncul di menu <b>Modul &amp; Silabus PDF</b> dan dibaca di tempat, tidak diunduh.</p>
+      <p>Silabus dan modul PDF diunggah lewat <b>Studio Kurikulum</b>, tombol <b>Dokumen PDF</b>. Dokumen yang terbit muncul di menu <b>Modul &amp; Silabus PDF</b> dan dibaca di tempat, tidak diunduh. Setiap halaman diberi watermark nama dan email pembacanya, dan setiap pembukaan tercatat di tab Aktivitas.</p>
     </section>
 
     <!-- ========================================================== GURU -->
@@ -495,6 +551,17 @@
         </tbody>
       </table>
       <p>Di bagian <b>Kelas Saya</b>, setiap kelas punya tiga tombol: <b>Catat Hari Ini</b>, <b>Riwayat</b>, dan <b>Buka Materi</b>. Kalau sebuah kelas tidak muncul, minta Super Admin menugaskan Anda ke kelas itu.</p>
+    </section>
+
+    <section id="akses-materi" class="tut-topik">
+      <h2>Meminta akses materi</h2>
+      <p>Isi materi yayasan dibuka per modul setelah dikonfirmasi Umi.</p>
+      <ol class="langkah">
+        <li>Di Dashboard Guru, gulir ke bagian <b>Akses Materi</b>. Semua modul terbit tampil dengan statusnya.</li>
+        <li>Tekan <b>Minta Akses</b> pada modul yang akan Anda ajarkan. Boleh menulis pesan, misalnya untuk kelas mana.</li>
+        <li>Statusnya menjadi <b>Menunggu konfirmasi Umi</b>. Setelah disetujui, statusnya <b>Sudah diizinkan</b> dan materinya bisa dibuka di Kurikulum.</li>
+      </ol>
+      <p>Tekan <b>Batalkan</b> untuk menarik permintaan yang belum diputuskan.</p>
     </section>
 
     <section id="tayang" class="tut-topik">
@@ -568,6 +635,17 @@
       <p class="catatan"><strong>Kehadiran ananda.</strong> Kehadiran dan perkembangan di kelas belum tampil di aplikasi untuk wali. Guru pengampu menyampaikannya secara langsung.</p>
     </section>
 
+    <section id="kelas-saya" class="tut-topik">
+      <h2>Kelas Saya</h2>
+      <p>Materi terbuka lewat kelas. Santri, atau wali atas nama ananda, meminta masuk kelas dari menu <b>Kelas Saya</b>.</p>
+      <ol class="langkah">
+        <li>Buka menu <b>Kelas Saya</b>.</li>
+        <li>Di <b>Kelas yang menerima santri baru</b>, tekan <b>Minta Masuk</b> pada kelas yang sesuai.</li>
+        <li>Statusnya <b>Menunggu persetujuan</b>. Setelah Super Admin menyetujui, kelasnya tampil di atas dengan tombol <b>Buka Materi</b>.</li>
+      </ol>
+      <p>Kalau permintaan ditolak, alasannya tampil di halaman yang sama. Wali yang punya lebih dari satu anak melihat satu kartu untuk tiap anak.</p>
+    </section>
+
     <section id="materi-ananda" class="tut-topik">
       <h2>Materi ananda</h2>
       <ol class="langkah">
@@ -629,11 +707,15 @@
       <div class="tut-tanya">
         <details>
           <summary>Tidak bisa masuk</summary>
-          <p>Periksa kembali nomor WhatsApp dan PIN. Kalau sudah salah beberapa kali, berhenti dulu, karena akun terkunci 15 menit setelah 5 kali salah. Lupa PIN? Hubungi Super Admin.</p>
+          <p>Periksa kembali email dan password. Kalau layar menampilkan <b>Menunggu persetujuan</b>, <b>Ditangguhkan</b>, atau <b>Nonaktif</b>, hubungi Super Admin. Akun lama yang masih memakai nomor WA + PIN harus diaktifkan dulu lewat <b>Punya akun lama? Aktifkan di sini</b>.</p>
+        </details>
+        <details>
+          <summary>Materi tidak muncul</summary>
+          <p>Guru: minta akses modulnya di Dashboard Guru → <b>Akses Materi</b>. Santri dan wali: minta masuk kelas di menu <b>Kelas Saya</b>. Materi terbuka setelah Super Admin menyetujui.</p>
         </details>
         <details>
           <summary>Wali tidak bisa masuk (untuk Super Admin)</summary>
-          <p>Cek nomornya di tab <b>Santri &amp; Wali</b>, lalu tekan <b>Atur PIN</b> kalau perlu. Kalau masih gagal, hubungi pengurus teknis.</p>
+          <p>Cek status akunnya di tab <b>Akun &amp; Persetujuan</b>. Untuk akun lama berbasis PIN, cek nomornya di tab <b>Santri &amp; Wali</b> dan tekan <b>Atur PIN</b> kalau perlu, lalu minta wali mengaktifkan akunnya dengan email. Kalau masih gagal, hubungi pengurus teknis.</p>
         </details>
         <details>
           <summary>Kelas tidak muncul di Dashboard Guru</summary>

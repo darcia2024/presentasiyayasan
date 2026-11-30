@@ -17,6 +17,7 @@
     "test:functions": "deno test --allow-env --allow-read supabase/functions/_tests/",
     "test": "npm run check:rahasia && npm run lint && npm run lint:functions && npm run check:functions && npm run test:unit && npm run test:functions && npm run build",
     "test:smoke": "node tests/smoke-e2e.js",
+    "test:sql": "deno run --no-config --allow-net --allow-read --allow-env --allow-sys tools/uji-sql.ts tests/sql/alur-izin-kelas.sql",
     "icons": "node tools/build-icons.js",
     "fonts": "node tools/fetch-fonts.js",
     "gen-config": "node tools/gen-config.js",
