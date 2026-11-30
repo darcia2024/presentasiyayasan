@@ -340,16 +340,21 @@ h3 { font-size: var(--ukuran-3); line-height: 1.25; }
 
 /* ------------------------------------------------------------ daftar urut */
 .urut { padding: 0; list-style: none; counter-reset: urut; display: flex; flex-direction: column; gap: 16px; }
+/* Nomor diletakkan absolut supaya teks + <b> di dalam li tetap satu alur
+   kalimat (grid/flex memecah setiap potongan teks jadi kotak sendiri). */
 .urut li {
   counter-increment: urut;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 16px;
-  align-items: baseline;
+  position: relative;
+  min-height: 36px;
+  padding-left: 52px;
+  padding-top: 4px;
   color: var(--isi);
 }
 .urut li::before {
   content: counter(urut);
+  position: absolute;
+  left: 0;
+  top: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -361,7 +366,6 @@ h3 { font-size: var(--ukuran-3); line-height: 1.25; }
   font-family: var(--huruf-judul);
   font-weight: 700;
   font-size: 1rem;
-  transform: translateY(8px);
 }
 .urut b { color: var(--hutan); }
 .urut--terang li { color: var(--krem); font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); }
