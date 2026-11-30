@@ -14,7 +14,6 @@ import { getSupabaseClient, bacaSesi, SUPABASE_TERKONFIGURASI } from '../core/su
 import { elemen } from '../core/html.js';
 
 const ID = 'gerbangKetentuan';
-const TOKEN_DEMO = 'sesi-demo-bukan-token-sungguhan';
 let sedangMemeriksa = false;
 
 async function ambilKeadaan(akunId) {
@@ -76,7 +75,7 @@ function tampilkan(ketentuan, sudahPernah) {
 /** Panggil setelah sesi sah (login baru maupun sesi yang dipulihkan). */
 export async function periksaKetentuan() {
   const sesi = bacaSesi();
-  if (!SUPABASE_TERKONFIGURASI || !sesi?.akun?.id || sesi.token === TOKEN_DEMO || sedangMemeriksa) return;
+  if (!SUPABASE_TERKONFIGURASI || !sesi?.akun?.id || sedangMemeriksa) return;
   if (sesi.akun.staff_peran === 'superadmin') return; // Umi penulisnya
   sedangMemeriksa = true;
   try {
