@@ -91,6 +91,8 @@
     { id: 'm1', jenjang: 'sd', tahap: 1, urutan: 1, kode: 'SD-01', judul: 'Al-Adawat Al-Madrasiyyah — Peralatan Sekolah', status: 'terbit' },
     { id: 'm2', jenjang: 'sd', tahap: 1, urutan: 2, kode: 'SD-02', judul: 'Al-Usrah — Keluarga', status: 'terbit' },
     { id: 'm3', jenjang: 'sd', tahap: 2, urutan: 1, kode: 'SD-03', judul: 'Al-Alwan — Warna', status: 'draft' },
+    // Modul terbit yang belum diminta guru demo — supaya tombol "Minta Akses" terlihat.
+    { id: 'm4', jenjang: 'sd', tahap: 2, urutan: 2, kode: 'SD-04', judul: "Al-A'dad — Angka", status: 'terbit' },
   ].map(function (m) {
     m.pelajaran = pelajaran.filter(function (p) { return p.modul_id === m.id; });
     return m;
