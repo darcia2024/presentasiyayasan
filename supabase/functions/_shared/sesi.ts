@@ -21,6 +21,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { balasJson } from './cors.ts';
 import { verifikasiSessionJwt, type SessionClaims } from './session-jwt.ts';
+import { sesiDariAkun } from './akun.ts';
 
 export type HasilSesi =
   | { ok: true; sesi: SessionClaims & { akunId: string } }
@@ -42,18 +43,6 @@ function klienAdmin() {
     });
   }
   return adminCache;
-}
-
-/** Pemetaan jenis akun (tabel akun) ke bentuk sesi yang dipakai seluruh fungsi. */
-export function sesiDariAkun(
-  akunId: string,
-  jenis: string,
-): (SessionClaims & { akunId: string }) | null {
-  if (jenis === 'superadmin') return { akunId, akunJenis: 'staff', staffPeran: 'superadmin' };
-  if (jenis === 'guru') return { akunId, akunJenis: 'staff', staffPeran: 'pengajar' };
-  if (jenis === 'wali') return { akunId, akunJenis: 'wali' };
-  if (jenis === 'santri') return { akunId, akunJenis: 'santri' };
-  return null;
 }
 
 /**
@@ -100,7 +89,7 @@ export async function bacaSesiDariHeader(
       .from('akun')
       .select('jenis, status')
       .eq('id', data.user.id)
-      .maybeSingle();
+      .maybeSingle<{ jenis: string; status: string }>();
     if (!akun) return tidakSah('Akun ini belum terdaftar di PERISA.');
 
     if (akun.status !== 'aktif') {

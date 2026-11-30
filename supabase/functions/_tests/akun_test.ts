@@ -1,9 +1,8 @@
 // PERISA AZHARIYAH — Uji aturan akun individual (30 Nov 2026).
 
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { statusSesudah, bolehDiputuskan, periksaEmail, periksaPassword } from '../_shared/akun.ts';
+import { statusSesudah, bolehDiputuskan, periksaEmail, periksaPassword, sesiDariAkun } from '../_shared/akun.ts';
 import { periksaSantriBolehBelajar } from '../_shared/akun-aktif.ts';
-import { sesiDariAkun } from '../_shared/sesi.ts';
 
 Deno.test('akun menunggu hanya bisa disetujui atau ditolak', () => {
   assertEquals(statusSesudah('menunggu', 'setujui'), { ok: true, ke: 'aktif' });

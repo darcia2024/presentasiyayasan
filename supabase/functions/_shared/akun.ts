@@ -3,6 +3,20 @@
 // Fungsi MURNI saja (tanpa Supabase), supaya aturan siapa-boleh-jadi-apa
 // bisa diuji tanpa basis data hidup — sama seperti akun-aktif.ts.
 
+import type { SessionClaims } from './session-jwt.ts';
+
+/** Pemetaan jenis akun (tabel akun) ke bentuk sesi yang dipakai seluruh fungsi. */
+export function sesiDariAkun(
+  akunId: string,
+  jenis: string,
+): (SessionClaims & { akunId: string }) | null {
+  if (jenis === 'superadmin') return { akunId, akunJenis: 'staff', staffPeran: 'superadmin' };
+  if (jenis === 'guru') return { akunId, akunJenis: 'staff', staffPeran: 'pengajar' };
+  if (jenis === 'wali') return { akunId, akunJenis: 'wali' };
+  if (jenis === 'santri') return { akunId, akunJenis: 'santri' };
+  return null;
+}
+
 export type StatusAkun = 'menunggu' | 'aktif' | 'ditolak' | 'ditangguhkan' | 'nonaktif';
 export type AksiAkun = 'setujui' | 'tolak' | 'tangguhkan' | 'nonaktifkan' | 'aktifkan';
 
