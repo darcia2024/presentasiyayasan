@@ -354,6 +354,34 @@ export async function kesiapanMateri(daftarJenjang) {
   });
 }
 
+/* ------------------------------------- AKSES MATERI GURU (Tahap 2b, 30 Nov 2026) */
+
+/**
+ * Judul modul terbit + status akses/permintaan guru ini (RPC
+ * katalog_modul_guru). Isi modul tetap tertutup RLS sampai Umi menyetujui.
+ * @returns {Promise<Array<{id,jenjang,tahap,kode,judul,punya_akses:boolean,status_permintaan:string|null,catatan_permintaan:string|null}>>}
+ */
+export async function katalogModulGuru() {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('katalog_modul_guru');
+  lemparJikaError(error, 'Gagal memuat daftar materi');
+  return data || [];
+}
+
+export async function mintaAksesMateri(modulId, pesan = '') {
+  const client = getSupabaseClient();
+  const { error } = await client.from('permintaan_izin').insert({ modul_id: modulId, pesan: pesan || null });
+  if (error?.code === '23505') throw new Error('Permintaan untuk modul ini masih menunggu persetujuan.');
+  lemparJikaError(error, 'Gagal mengirim permintaan');
+}
+
+export async function batalkanPermintaanAkses(modulId) {
+  const client = getSupabaseClient();
+  const { error } = await client.from('permintaan_izin').delete()
+    .eq('modul_id', modulId).eq('status', 'menunggu');
+  lemparJikaError(error, 'Gagal membatalkan permintaan');
+}
+
 /* ----------------------------------------------------------- RINGKASAN --- */
 
 /**

@@ -51,6 +51,8 @@ import {
   aturKelasTerbuka,
   daftarPermintaanKelas,
   putuskanPermintaanKelas,
+  daftarPermintaanIzin,
+  putuskanPermintaanIzin,
 } from '../core/pengurus-client.js';
 import { terbitkanDanUnggahSertifikat, unduhBlob } from './sertifikat-admin.js';
 
@@ -226,6 +228,7 @@ const NAV_PANEL = {
 /** Pintasan ke pekerjaan yang paling sering dilakukan pengurus. */
 const AKSI_CEPAT = [
   { ikon: 'ph-user-check', label: 'Setujui Akun Baru', tab: 'akun' },
+  { ikon: 'ph-key', label: 'Konfirmasi Akses Guru', tab: 'guru' },
   { ikon: 'ph-user-plus', label: 'Daftarkan Wali & Santri', tab: 'santri', sub: 'santri-form' },
   { ikon: 'ph-chalkboard-teacher', label: 'Tambah Guru', tab: 'guru', sub: 'guru-form' },
   { ikon: 'ph-chalkboard', label: 'Atur Kelas', tab: 'kelas' },
@@ -836,7 +839,10 @@ async function renderGuru(body) {
     return;
   }
 
+  await bagianPermintaanIzin(body);
+
   const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.style.marginTop = '28px';
   rowHeader.appendChild(buatEl('h3', 'studio-h3', 'Guru & Super Admin'));
   const btnTambah = buatEl('button', 'studio-btn-primary', '+ Daftarkan Guru');
   btnTambah.type = 'button';
@@ -937,6 +943,72 @@ async function renderGuru(body) {
 }
 
 /* ========================================================= IZIN MATERI GURU */
+
+/** Minta tanggal berakhir lewat prompt. undefined = dibatalkan, null = tanpa batas. */
+function tanyaTanggalBerakhir(pertanyaan) {
+  const isian = window.prompt(`${pertanyaan} Tulis TTTT-BB-HH (mis. 2027-06-30), atau kosongkan bila tanpa batas.`, '');
+  if (isian === null) return undefined;
+  const tgl = isian.trim();
+  if (tgl && !/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
+    showToast('Format tanggal TTTT-BB-HH, mis. 2027-06-30.');
+    return undefined;
+  }
+  return tgl || null;
+}
+
+/** Antrean "guru minta akses materi" (Tahap 2b) — di atas daftar guru. */
+async function bagianPermintaanIzin(body) {
+  const daftar = await daftarPermintaanIzin('menunggu');
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', `Permintaan akses materi (${daftar.length})`));
+  body.appendChild(rowHeader);
+  const ket = buatEl('div', 'studio-field-hint',
+    'Guru meminta akses ke modul tertentu dari Dashboard Guru. Menyetujui membuka modul itu untuk guru tersebut; '
+    + 'izinnya tampil di "Izin Materi" dan bisa dicabut kapan saja.');
+  ket.style.marginBottom = '12px';
+  body.appendChild(ket);
+
+  if (!daftar.length) {
+    body.appendChild(pesanKosong('Tidak ada permintaan akses yang menunggu.'));
+    return;
+  }
+  const list = buatEl('div', 'studio-list');
+  daftar.forEach((p) => {
+    const item = buatEl('div', 'studio-list-item');
+    const main = buatEl('div', 'studio-list-item-main');
+    main.appendChild(buatEl('div', 'studio-list-item-judul',
+      `${p.akun?.nama || 'Guru'} → ${p.modul ? `${NAMA_JENJANG[p.modul.jenjang]} ${p.modul.kode} — ${p.modul.judul}` : 'modul'}`));
+    main.appendChild(buatEl('div', 'studio-list-item-meta', `Diminta ${formatTanggalPendek(p.dibuat_at)}`));
+    if (p.pesan) main.appendChild(buatEl('div', 'studio-field-hint', `Pesan: ${p.pesan}`));
+    item.appendChild(main);
+
+    const aksi = buatEl('div', 'studio-list-item-aksi');
+    const btnSetuju = buatEl('button', 'studio-btn-primary', 'Setujui');
+    btnSetuju.type = 'button';
+    btnSetuju.addEventListener('click', () => jalankan(async () => {
+      const sampai = tanyaTanggalBerakhir('Akses berlaku sampai tanggal berapa?');
+      if (sampai === undefined) return;
+      btnSetuju.disabled = true;
+      await putuskanPermintaanIzin(p.id, 'setujui', sampai);
+      showToast(`Akses ${p.modul?.kode || 'modul'} dibuka untuk ${p.akun?.nama || 'guru'}.`);
+      render();
+    }, 'Gagal menyetujui permintaan.'));
+    const btnTolak = buatEl('button', 'studio-btn-secondary', 'Tolak');
+    btnTolak.type = 'button';
+    btnTolak.addEventListener('click', () => jalankan(async () => {
+      const alasan = window.prompt('Alasan penolakan (dibaca gurunya):', '');
+      if (alasan === null) return;
+      btnTolak.disabled = true;
+      await putuskanPermintaanIzin(p.id, 'tolak', null, alasan.trim());
+      showToast('Permintaan ditolak.');
+      render();
+    }, 'Gagal menolak permintaan.'));
+    aksi.append(btnSetuju, btnTolak);
+    item.appendChild(aksi);
+    list.appendChild(item);
+  });
+  body.appendChild(list);
+}
 
 const NAMA_JENIS_IZIN = {
   akses_materi: 'Akses materi',

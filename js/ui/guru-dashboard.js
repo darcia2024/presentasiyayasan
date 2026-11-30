@@ -33,6 +33,9 @@ import {
   ambilDashboardGuru,
   kesiapanMateri,
   tanggalHariIniWib,
+  katalogModulGuru,
+  mintaAksesMateri,
+  batalkanPermintaanAkses,
 } from '../core/guru-client.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +63,8 @@ const STATE = {
   dasbor: null,
   /** Hasil kesiapanMateri() per jenjang aktif. */
   materi: [],
+  /** Hasil katalogModulGuru() — judul modul + status akses (Tahap 2b). */
+  katalog: [],
 };
 
 function buatEl(tag, kelas, teks) {
@@ -414,8 +419,75 @@ function bagianMateri(materi, menonjol) {
   return bagian;
 }
 
+/**
+ * Akses Materi (Tahap 2b, 30 Nov 2026): guru melihat judul modul terbit dan
+ * MEMINTA akses; isinya baru terbuka setelah Umi menyetujui di Panel → Guru.
+ */
+function bagianAksesMateri(katalog) {
+  const bagian = elemen('section', { kelas: 'dy-bagian' }, [
+    elemen('h3', { kelas: 'dy-h3', teks: 'Akses Materi' }),
+    elemen('p', { kelas: 'dy-sub', teks: 'Materi yayasan dibuka per modul setelah dikonfirmasi Umi. Pilih modul yang akan Anda ajarkan lalu minta aksesnya.' }),
+  ]);
+  if (!katalog.length) {
+    bagian.appendChild(elemen('div', { kelas: 'studio-empty', teks: 'Belum ada modul terbit.' }));
+    return bagian;
+  }
+  const daftar = elemen('div', { kelas: 'studio-list' });
+  katalog.forEach((m) => {
+    let status;
+    let aksi = null;
+    if (m.punya_akses) {
+      status = 'Sudah diizinkan';
+    } else if (m.status_permintaan === 'menunggu') {
+      status = 'Menunggu konfirmasi Umi';
+      aksi = elemen('button', { kelas: 'studio-btn-secondary', teks: 'Batalkan', atribut: { type: 'button' } });
+      aksi.addEventListener('click', () => jalankan(async () => {
+        aksi.disabled = true;
+        await batalkanPermintaanAkses(m.id);
+        showToast('Permintaan dibatalkan.');
+        await muatUlangKatalog();
+      }, 'Gagal membatalkan permintaan.'));
+    } else {
+      status = m.status_permintaan === 'ditolak'
+        ? `Permintaan sebelumnya tidak disetujui${m.catatan_permintaan ? `: "${m.catatan_permintaan}"` : ''}`
+        : 'Belum diminta';
+      aksi = elemen('button', { kelas: 'studio-btn-primary', teks: 'Minta Akses', atribut: { type: 'button' } });
+      aksi.addEventListener('click', () => jalankan(async () => {
+        const pesan = window.prompt(`Pesan untuk Umi (opsional), mis. untuk kelas mana modul ${m.kode} akan diajarkan:`, '');
+        if (pesan === null) return;
+        aksi.disabled = true;
+        await mintaAksesMateri(m.id, pesan.trim().slice(0, 300));
+        playTone(620, 'sine', 0.12, 0.08);
+        showToast(`Permintaan akses ${m.kode} terkirim. Tunggu konfirmasi Umi.`);
+        await muatUlangKatalog();
+      }, 'Gagal mengirim permintaan.'));
+    }
+    const meta = elemen('div', { kelas: 'studio-list-item-meta', teks: `${NAMA_JENJANG[m.jenjang] || m.jenjang} • Tahap ${m.tahap} • ${status}` });
+    if (m.punya_akses) meta.style.color = 'var(--aksen)';
+    daftar.appendChild(elemen('div', { kelas: 'studio-list-item' }, [
+      elemen('div', { kelas: 'studio-list-item-main' }, [
+        elemen('div', { kelas: 'studio-list-item-judul', teks: `${m.kode} — ${m.judul}` }),
+        meta,
+      ]),
+      ...(aksi ? [elemen('div', { kelas: 'studio-list-item-aksi' }, [aksi])] : []),
+    ]));
+  });
+  bagian.appendChild(daftar);
+  return bagian;
+}
+
+async function muatUlangKatalog() {
+  STATE.katalog = await katalogModulGuru();
+  await render();
+}
+
 /** Gambar beranda guru dari STATE.dasbor. Diekspor untuk uji tata letak lokal. */
 export function gambarBeranda(wadah, dasbor = STATE.dasbor, materi = STATE.materi) {
+  gambarBerandaInti(wadah, dasbor, materi);
+  if (dasbor) wadah.appendChild(bagianAksesMateri(STATE.katalog));
+}
+
+function gambarBerandaInti(wadah, dasbor, materi) {
   STATE.dasbor = dasbor;
   STATE.materi = materi;
   STATE.kategori = dasbor?.kategori || STATE.kategori;
@@ -777,15 +849,20 @@ export async function bukaGuruDashboard() {
   await jalankan(async () => {
     // Berbarengan: kesiapan materi tidak bergantung pada data kelas. Materi
     // yang gagal dimuat cukup menghilangkan bagiannya, bukan seluruh layar.
-    const [dasbor, materi] = await Promise.all([
+    const [dasbor, materi, katalog] = await Promise.all([
       ambilDashboardGuru(),
       kesiapanMateri(jenjangAktif()).catch((e) => {
         console.error('[guru-dashboard] kesiapan materi gagal:', e.message);
         return [];
       }),
+      katalogModulGuru().catch((e) => {
+        console.error('[guru-dashboard] katalog materi gagal:', e.message);
+        return [];
+      }),
     ]);
     STATE.dasbor = dasbor;
     STATE.materi = materi;
+    STATE.katalog = katalog;
     STATE.kategori = dasbor.kategori;
     STATE.kelasList = dasbor.kelas;
     // Selalu kembali ke beranda saat menu dibuka lagi dari sidebar —

@@ -163,7 +163,7 @@
   // Tahap 2 (30 Nov 2026): izin guru, materi per kelas, permintaan masuk kelas.
   kelas.forEach(function (k, i) { k.terbuka = i === 0; k.deskripsi = null; });
   var izin = [
-    { id: 'iz1', akun_id: 'st-nadia', jenis: 'akses_materi', sasaran_tipe: 'jenjang', sasaran_jenjang: 'sd', sasaran_modul_id: null, berlaku_sampai: null, diberikan_at: TS(-20), dicabut_at: null, catatan: 'Pemberian awal Tahap 2' },
+    { id: 'iz1', akun_id: 'st-nadia', jenis: 'akses_materi', sasaran_tipe: 'modul', sasaran_jenjang: null, sasaran_modul_id: 'm1', berlaku_sampai: null, diberikan_at: TS(-20), dicabut_at: null, catatan: 'Disetujui dari permintaan guru' },
     { id: 'iz2', akun_id: 'st-nadia', jenis: 'publikasi', sasaran_tipe: 'modul', sasaran_jenjang: null, sasaran_modul_id: 'm3', berlaku_sampai: HARI(60), diberikan_at: TS(-5), dicabut_at: null, catatan: 'Menyusun modul Warna' },
     { id: 'iz3', akun_id: 'st-nadia', jenis: 'publikasi', sasaran_tipe: 'semua', sasaran_jenjang: null, sasaran_modul_id: null, berlaku_sampai: null, diberikan_at: TS(-40), dicabut_at: TS(-20), catatan: null },
   ];
@@ -176,6 +176,19 @@
     { id: 'pk2', santri_id: 's14', kelas_id: kelas[0].id, status: 'menunggu', catatan: null, berlaku_sampai: null, dibuat_at: TS(0, 3), diputuskan_at: null,
       santri: { id: 's14', nama: 'Ilham Maulana', jenjang: 'sd', kelas_id: null }, kelas: { id: kelas[0].id, nama: kelas[0].nama, jenjang: 'sd' } },
   ];
+
+  // Tahap 2b: guru meminta akses materi.
+  var permintaanIzin = [
+    { id: 'pi1', akun_id: 'st-nadia', modul_id: 'm2', jenis: 'akses_materi', pesan: 'Untuk SD 1A semester ini.', status: 'menunggu', catatan: null, dibuat_at: TS(0, 1),
+      akun: { id: 'st-nadia', nama: 'Ustazah Nadia' }, modul: { id: 'm2', jenjang: 'sd', kode: 'SD-02', judul: 'Al-Usrah — Keluarga' } },
+    { id: 'pi2', akun_id: 'st-fikri', modul_id: 'm1', jenis: 'akses_materi', pesan: null, status: 'menunggu', catatan: null, dibuat_at: TS(-1, 6),
+      akun: { id: 'st-fikri', nama: 'Ustaz Fikri' }, modul: { id: 'm1', jenjang: 'sd', kode: 'SD-01', judul: 'Al-Adawat Al-Madrasiyyah — Peralatan Sekolah' } },
+  ];
+  var katalogGuru = modul.filter(function (m) { return m.status === 'terbit'; }).map(function (m) {
+    var minta = permintaanIzin.filter(function (p) { return p.akun_id === 'st-nadia' && p.modul_id === m.id; })[0];
+    return { id: m.id, jenjang: m.jenjang, tahap: m.tahap, kode: m.kode, judul: m.judul, punya_akses: m.id === 'm1',
+      status_permintaan: minta ? minta.status : null, catatan_permintaan: null };
+  });
 
   var SESI = {
     admin: { id: 'st-umi', nama: 'Umi Elly', akun_jenis: 'staff', staff_peran: 'superadmin' },
@@ -216,6 +229,7 @@
     izin: peran === 'admin' ? izin : izin.filter(function (i) { return i.akun_id === SESI[peran].id; }),
     kelas_materi: kelasMateri,
     permintaan_kelas: peran === 'admin' ? permintaanKelas : [],
+    permintaan_izin: peran === 'admin' ? permintaanIzin : permintaanIzin.filter(function (p) { return p.akun_id === SESI[peran].id; }),
   };
 
   var cocok = function (nilai, ekspr) {
@@ -252,6 +266,7 @@
         var c = sertifikat.filter(function (x) { return x.kode_verifikasi === kode; })[0];
         hasil = c ? [{ nama: c.santri.nama, jenjang: 'sd', judul: 'Level ' + c.level + ' — ' + c.judul, nomor_seri: c.nomor_seri, diterbitkan_at: c.diterbitkan_at }] : [];
       }
+      if (fn === 'katalog_modul_guru' && peran === 'guru') hasil = katalogGuru;
       return json(hasil);
     }
     if (method !== 'GET' && method !== 'HEAD') return json({ message: 'Mode demo: hanya baca, perubahan tidak disimpan.' }, 403);

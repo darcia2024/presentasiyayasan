@@ -416,6 +416,29 @@ export async function aturKelasTerbuka(kelasId, terbuka) {
   return data[0];
 }
 
+/** Permintaan akses materi dari guru (Tahap 2b), beserta nama guru & modulnya. */
+export async function daftarPermintaanIzin(status = 'menunggu') {
+  const client = getSupabaseClient();
+  let q = client
+    .from('permintaan_izin')
+    .select('id, jenis, pesan, status, catatan, dibuat_at, akun:akun!permintaan_izin_akun_id_fkey(id, nama), modul:modul_id(id, jenjang, kode, judul)')
+    .order('dibuat_at', { ascending: true });
+  if (status) q = q.eq('status', status);
+  const { data, error } = await q;
+  if (error) throw galatRpc(error, 'Gagal memuat permintaan akses.');
+  return data || [];
+}
+
+/** @param {'setujui'|'tolak'} aksi */
+export async function putuskanPermintaanIzin(id, aksi, sampai = null, catatan = '') {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('putuskan_permintaan_izin', {
+    p_id: id, p_aksi: aksi, p_sampai: sampai || null, p_catatan: catatan || null,
+  });
+  if (error) throw galatRpc(error, 'Gagal memutuskan permintaan akses.');
+  return data;
+}
+
 /** Permintaan masuk kelas, beserta nama santri & kelasnya. */
 export async function daftarPermintaanKelas(status = 'menunggu') {
   const client = getSupabaseClient();
