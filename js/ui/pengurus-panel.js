@@ -55,6 +55,8 @@ import {
   putuskanPermintaanIzin,
   daftarLogAkses,
   daftarAudit,
+  ambilKetentuanTerbaru,
+  terbitkanKetentuan,
 } from '../core/pengurus-client.js';
 import { terbitkanDanUnggahSertifikat, unduhBlob } from './sertifikat-admin.js';
 
@@ -826,11 +828,67 @@ async function renderAkun(body) {
   const tersaring = semua.filter((a) => a.status !== 'menunggu' && (filter === 'semua' || a.status === filter));
   if (!tersaring.length) {
     body.appendChild(pesanKosong('Tidak ada akun dengan status ini.'));
-    return;
+  } else {
+    const listSemua = buatEl('div', 'studio-list');
+    tersaring.forEach((a) => listSemua.appendChild(barisAkun(a, idSaya)));
+    body.appendChild(listSemua);
   }
-  const listSemua = buatEl('div', 'studio-list');
-  tersaring.forEach((a) => listSemua.appendChild(barisAkun(a, idSaya)));
-  body.appendChild(listSemua);
+
+  await bagianKetentuan(body, semua);
+}
+
+/**
+ * Teks ketentuan materi (Tahap 3). Menerbitkan versi baru = semua pengguna
+ * selain Super Admin wajib menyetujuinya lagi saat membuka aplikasi
+ * (js/ui/gerbang-ketentuan.js). Versi lama tidak diubah — tetap jadi
+ * catatan apa yang disetujui siapa.
+ */
+async function bagianKetentuan(body, semuaAkun) {
+  const ket = await ambilKetentuanTerbaru();
+  const judul = buatEl('h3', 'studio-h3', `Ketentuan penggunaan materi${ket ? ` (versi ${ket.versi})` : ''}`);
+  judul.style.marginTop = '28px';
+  body.appendChild(judul);
+
+  const aktif = semuaAkun.filter((a) => a.status === 'aktif' && a.jenis !== 'superadmin');
+  const sudah = ket ? aktif.filter((a) => (a.setuju_ketentuan_versi || 0) >= ket.versi).length : 0;
+  body.appendChild(buatEl('div', 'studio-field-hint',
+    `${sudah} dari ${aktif.length} akun aktif sudah menyetujui versi ini. Yang belum akan diminta menyetujui saat membuka aplikasi.`));
+
+  const form = buatEl('div', 'studio-form');
+  form.style.cssText = 'max-width:none; margin-top:12px;';
+  const fJudul = fieldTeks('Judul', 'text', 'Ketentuan Penggunaan Materi PERISA Azhariyah');
+  fJudul.input.value = ket?.judul || '';
+  const wrapIsi = buatEl('div', 'studio-field');
+  wrapIsi.appendChild(buatEl('label', 'studio-label', 'Isi ketentuan'));
+  const isi = document.createElement('textarea');
+  isi.className = 'studio-input';
+  isi.rows = 10;
+  isi.value = ket?.isi || '';
+  wrapIsi.appendChild(isi);
+  form.append(fJudul.wrap, wrapIsi);
+
+  const actions = buatEl('div', 'studio-form-actions');
+  const btn = buatEl('button', 'studio-btn-primary', 'Terbitkan Versi Baru');
+  btn.type = 'button';
+  actions.appendChild(btn);
+  form.appendChild(actions);
+  body.appendChild(form);
+
+  btn.addEventListener('click', () => jalankan(async () => {
+    if (ket && fJudul.input.value.trim() === ket.judul && isi.value.trim() === ket.isi.trim()) {
+      showToast('Teksnya belum diubah.');
+      return;
+    }
+    if (!window.confirm('Terbitkan sebagai versi baru? Semua guru, santri, dan wali wajib menyetujuinya lagi saat membuka aplikasi.')) return;
+    btn.disabled = true;
+    try {
+      const versi = await terbitkanKetentuan(fJudul.input.value.trim(), isi.value.trim());
+      showToast(`Ketentuan versi ${versi} terbit.`);
+      render();
+    } finally {
+      btn.disabled = false;
+    }
+  }, 'Gagal menerbitkan ketentuan.'));
 }
 
 async function renderGuru(body) {
@@ -958,6 +1016,7 @@ const NAMA_AKSI_AUDIT = {
   izin_beri: 'Memberi izin materi', izin_cabut: 'Mencabut izin materi',
   permintaan_kelas_setujui: 'Menyetujui masuk kelas', permintaan_kelas_tolak: 'Menolak masuk kelas',
   permintaan_izin_setujui: 'Menyetujui akses materi guru', permintaan_izin_tolak: 'Menolak akses materi guru',
+  ketentuan_setuju: 'Menyetujui ketentuan', ketentuan_terbit: 'Menerbitkan ketentuan baru',
 };
 
 function waktuLengkap(iso) {

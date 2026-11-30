@@ -39,6 +39,7 @@ import { bacaSesi } from '../core/supabase-client.js';
 import { ikon, kosongkan } from '../core/html.js';
 import { pasangKotakPpt, bersihkanKotakPpt } from './ppt-kotak.js';
 import { catatBukaMateri } from '../core/log-akses.js';
+import { teksWatermark } from '../core/watermark.js';
 
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
 const NAMA_PERAN_STAFF = { pengajar: 'Pengajar', pengurus: 'Super Admin', superadmin: 'Super Admin' };
@@ -174,7 +175,7 @@ export function terapkanIdentitasAsli(identitas) {
   if (watermark) {
     kosongkan(watermark);
     watermark.appendChild(ikon('ph-shield-check'));
-    watermark.appendChild(document.createTextNode(` ${identitas.nama} • Hak Cipta PERISA Azhariyah`));
+    watermark.appendChild(document.createTextNode(` ${teksWatermark() || identitas.nama} • Hak Cipta PERISA Azhariyah`));
   }
 
   // Sapaan di Beranda.

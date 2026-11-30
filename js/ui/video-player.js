@@ -14,8 +14,8 @@
  */
 
 import { mintaUrlVideo } from '../core/video-client.js';
-import { bacaSesi } from '../core/supabase-client.js';
 import { ikon, kosongkan } from '../core/html.js';
+import { teksWatermark } from '../core/watermark.js';
 
 const ID_VIDEO = 'realVideoPlayer';
 
@@ -31,16 +31,9 @@ function elemenPeraga() {
 
 function perbaruiWatermark(watermarkEl) {
   if (!watermarkEl) return;
-  const sesi = bacaSesi();
-  if (!sesi) return;
-
-  let teks;
-  if (sesi.akun.akun_jenis === 'wali' && sesi.santriAktifId) {
-    const santri = sesi.santri.find((s) => s.id === sesi.santriAktifId);
-    teks = santri ? `${santri.nama} • ${sesi.akun.nama}` : sesi.akun.nama;
-  } else {
-    teks = sesi.akun.nama;
-  }
+  // Tahap 3: teks yang sama dengan PPT & PDF — nama (+ anak), email, tanggal.
+  const teks = teksWatermark();
+  if (!teks) return;
 
   // AUDIT 10 Sep 2026 (S4): sebelum ini nama santri + nama wali ditempel
   // MENTAH ke innerHTML. Keduanya diketik pengurus lewat Panel Pengurus dan

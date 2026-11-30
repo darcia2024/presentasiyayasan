@@ -1077,8 +1077,32 @@ body.ppt-player-terbuka { overflow: hidden; }
   color: rgb(var(--rgb-putih) / 0.7);
 }
 
+/* Watermark berulang di atas slide (Tahap 3, 30 Nov 2026). Klik tetap
+   tembus ke slide OneDrive di bawahnya. */
+.ppt-player-ubin {
+  position: absolute;
+  inset: -40%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-around;
+  justify-content: space-around;
+  gap: 48px 64px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ppt-player-ubin span {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--rgb-hutan) / 0.10);
+  text-shadow: 0 0 1px rgb(var(--rgb-putih) / 0.18);
+}
+
 .ppt-player-watermark {
   position: absolute;
+  z-index: 3;
   right: 12px;
   bottom: 10px;
   padding: 3px 8px;

@@ -416,6 +416,25 @@ export async function aturKelasTerbuka(kelasId, terbuka) {
   return data[0];
 }
 
+/* --------------------------------------------- KETENTUAN (Tahap 3, 30 Nov 2026) */
+
+export async function ambilKetentuanTerbaru() {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('ketentuan_versi').select('versi, judul, isi, berlaku_at')
+    .order('versi', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw galatRpc(error, 'Gagal memuat ketentuan.');
+  return data;
+}
+
+/** Terbitkan versi baru — semua pengguna wajib menyetujuinya saat masuk berikutnya. */
+export async function terbitkanKetentuan(judul, isi) {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('terbitkan_ketentuan', { p_judul: judul, p_isi: isi });
+  if (error) throw galatRpc(error, 'Gagal menerbitkan ketentuan.');
+  return data;
+}
+
 /* ------------------------------------------------- AKTIVITAS (Tahap 3, 30 Nov 2026) */
 
 /** Log pembukaan materi terbaru, beserta nama & jenis akunnya. */

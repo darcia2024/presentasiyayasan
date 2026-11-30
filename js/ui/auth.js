@@ -49,6 +49,7 @@ import { jenjangUntukSesiStaff } from '../core/guru-client.js';
 import { escapeHtml } from '../core/html.js';
 import { BOLEH_MODE_PENGEMBANGAN } from '../config.js';
 import { terapkanKunciFase, fiturTerkunci, jenjangAktif } from './fase.js';
+import { periksaKetentuan } from './gerbang-ketentuan.js';
 
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
 
@@ -850,6 +851,7 @@ function selesai() {
   if (bacaSesi()?.akun?.akun_jenis === 'staff') terapkanIdentitasStaff();
   arahkanKeDashboard();
   showToast('Berhasil masuk. Ahlan wa sahlan!');
+  periksaKetentuan(); // Tahap 3: versi ketentuan baru wajib disetujui
 }
 
 /**
@@ -895,6 +897,7 @@ export function initAuthGate() {
     // Sesi yang bertahan lewat muat ulang halaman mendarat di layar yang
     // sama dengan login baru — lihat arahkanKeDashboard().
     arahkanKeDashboard();
+    periksaKetentuan();
     return;
   }
 
