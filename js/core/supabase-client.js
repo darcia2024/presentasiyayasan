@@ -89,3 +89,25 @@ export function getSupabaseClient() {
 export function segarkanKlien() {
   clientCache = null;
 }
+
+/**
+ * Pesan galat SDK Supabase yang tidak punya padanan dari server kita sendiri.
+ *
+ * Kalau permintaan sama sekali tidak sampai (server tak terjangkau, internet
+ * putus, project Supabase sedang di-pause), SDK hanya memberi pesan Inggris
+ * "Failed to send a request to the Edge Function" — dan pengguna mengira
+ * nomor atau PIN-nya yang salah. Dikembalikan null kalau galatnya bukan
+ * jenis ini, supaya pemanggil tetap memakai pesannya sendiri.
+ *
+ * @param {{ name?: string } | null | undefined} error
+ * @returns {string | null}
+ */
+export function pesanGalatJaringan(error) {
+  if (error?.name === 'FunctionsFetchError') {
+    return 'Server PERISA sedang tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi beberapa saat lagi. Kalau tetap gagal, hubungi pengurus yayasan.';
+  }
+  if (error?.name === 'FunctionsRelayError') {
+    return 'Server PERISA sedang bermasalah. Coba lagi beberapa saat lagi.';
+  }
+  return null;
+}

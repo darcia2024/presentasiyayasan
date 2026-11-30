@@ -21,6 +21,7 @@ import {
   pilihProfilSantri,
   keluar,
   segarkanKlien,
+  pesanGalatJaringan,
   SUPABASE_TERKONFIGURASI,
 } from '../core/supabase-client.js';
 import { playTone, showToast } from '../core/feedback.js';
@@ -80,7 +81,7 @@ async function ambilPesanError(data, error, fallback) {
       /* body bukan JSON atau sudah terbaca — pakai fallback di bawah */
     }
   }
-  return error?.message || fallback;
+  return pesanGalatJaringan(error) || error?.message || fallback;
 }
 
 /**

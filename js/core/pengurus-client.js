@@ -10,7 +10,7 @@
  * dan (di sertifikat-admin.js) terbitkanSertifikat().
  */
 
-import { getSupabaseClient } from './supabase-client.js';
+import { getSupabaseClient, pesanGalatJaringan } from './supabase-client.js';
 import { normalizeNomorWa } from './phone.js';
 import { SEMATAN_EMBED, embedBelumTersedia } from './onedrive.js';
 
@@ -49,7 +49,7 @@ async function panggilFungsi(nama, body) {
         /* body bukan JSON */
       }
     }
-    throw new Error(pesan || error?.message || 'Terjadi kesalahan.');
+    throw new Error(pesan || pesanGalatJaringan(error) || error?.message || 'Terjadi kesalahan.');
   }
   return data;
 }
