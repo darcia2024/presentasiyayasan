@@ -88,38 +88,151 @@
         </div>
       </div>
 
-      <!-- Satu langkah: nomor WhatsApp + PIN.
-
-           Sampai 11 September 2026 di sini ada DUA langkah (minta kode ->
-           masukkan kode 6 digit dari WhatsApp). Gateway WhatsApp-nya tidak
-           pernah ada, jadi kode itu tidak pernah sampai ke siapa pun —
-           satu-satunya yang membuat login bisa jalan adalah mode
-           pengembangan yang mengembalikan kodenya di respons HTTP.
-           Lihat supabase/migrations/20260912000001_login_pin.sql. -->
+      <!-- AKUN INDIVIDUAL (30 Nov 2026): email + password lewat Supabase
+           Auth. Pendaftaran sendiri menunggu persetujuan Super Admin.
+           Akun lama (nomor WA + PIN) pindah sekali lewat langkah Aktivasi.
+           Perpindahan antarlangkah: tombol [data-langkah] di js/ui/auth.js. -->
       <div class="auth-step" id="authStepMasuk">
         <h2 class="auth-step-title">Masuk ke PERISA</h2>
-        <p class="auth-step-desc">
-          Nomor WhatsApp dan PIN yang didaftarkan pengurus yayasan. Santri
-          jenjang SD memakai akun wali, bukan akun sendiri.
-        </p>
+        <p class="auth-step-desc">Masuk dengan email dan password akun Anda.</p>
 
-        <label class="auth-label" for="authNomorInput">Nomor WhatsApp</label>
-        <input type="tel" id="authNomorInput" class="auth-input" placeholder="0812xxxxxxxx" inputmode="numeric" autocomplete="username">
+        <label class="auth-label" for="authEmailInput">Email</label>
+        <input type="email" id="authEmailInput" class="auth-input" placeholder="nama@email.com" autocomplete="username" autocapitalize="off" spellcheck="false">
 
-        <label class="auth-label" for="authPinInput" style="margin-top: 12px;">PIN</label>
+        <label class="auth-label" for="authPasswordInput" style="margin-top: 12px;">Password</label>
         <div class="auth-pin-wrap">
-          <input type="password" id="authPinInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" autocomplete="current-password" maxlength="12">
-          <button type="button" class="auth-pin-lihat" id="authPinLihat" aria-label="Tampilkan PIN" title="Tampilkan PIN">
+          <input type="password" id="authPasswordInput" class="auth-input auth-input-sandi" autocomplete="current-password">
+          <button type="button" class="auth-pin-lihat" data-lihat="authPasswordInput" aria-label="Tampilkan password" title="Tampilkan password">
             <i class="ph ph-eye"></i>
           </button>
         </div>
 
         <div class="auth-error" id="authMasukError" style="display:none;"></div>
         <button type="button" class="auth-btn-primary" id="authMasukSubmit">Masuk</button>
-        <p class="auth-help">
-          Belum punya PIN atau lupa PIN? Hubungi pengurus yayasan untuk
-          mengaturkannya.
+        <button type="button" class="auth-tautan" data-langkah="authStepLupa">Lupa password?</button>
+
+        <div class="auth-pemisah"><span>Belum punya akun?</span></div>
+        <button type="button" class="auth-btn-secondary" data-langkah="authStepDaftar">Daftar akun baru</button>
+        <button type="button" class="auth-tautan" data-langkah="authStepAktivasi">Punya akun lama (nomor WA + PIN)? Aktifkan di sini</button>
+      </div>
+
+      <!-- Daftar akun baru: status awalnya "menunggu persetujuan". -->
+      <div class="auth-step" id="authStepDaftar" style="display:none;">
+        <h2 class="auth-step-title">Daftar Akun</h2>
+        <p class="auth-step-desc">
+          Akun baru bisa dipakai setelah disetujui Super Admin yayasan.
         </p>
+
+        <label class="auth-label" for="authDaftarJenis">Daftar sebagai</label>
+        <select id="authDaftarJenis" class="auth-input">
+          <option value="santri">Santri</option>
+          <option value="wali">Wali / orang tua santri</option>
+          <option value="guru">Guru</option>
+        </select>
+
+        <div id="authDaftarJenjangWrap">
+          <label class="auth-label" for="authDaftarJenjang" style="margin-top: 12px;">Jenjang</label>
+          <select id="authDaftarJenjang" class="auth-input"></select>
+        </div>
+
+        <label class="auth-label" for="authDaftarNama" style="margin-top: 12px;">Nama lengkap</label>
+        <input type="text" id="authDaftarNama" class="auth-input" autocomplete="name" maxlength="80">
+
+        <label class="auth-label" for="authDaftarEmail" style="margin-top: 12px;">Email</label>
+        <input type="email" id="authDaftarEmail" class="auth-input" placeholder="nama@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+
+        <label class="auth-label" for="authDaftarPassword" style="margin-top: 12px;">Password</label>
+        <div class="auth-pin-wrap">
+          <input type="password" id="authDaftarPassword" class="auth-input auth-input-sandi" autocomplete="new-password">
+          <button type="button" class="auth-pin-lihat" data-lihat="authDaftarPassword" aria-label="Tampilkan password" title="Tampilkan password">
+            <i class="ph ph-eye"></i>
+          </button>
+        </div>
+        <p class="auth-hint">Minimal 8 karakter, berisi huruf dan angka.</p>
+
+        <label class="auth-label" for="authDaftarUlang" style="margin-top: 8px;">Ulangi password</label>
+        <input type="password" id="authDaftarUlang" class="auth-input" autocomplete="new-password">
+
+        <details class="auth-ketentuan">
+          <summary>Baca ketentuan penggunaan materi</summary>
+          <div class="auth-ketentuan-isi" id="authKetentuanIsi">Memuat ketentuan…</div>
+        </details>
+        <label class="auth-cek">
+          <input type="checkbox" id="authDaftarSetuju">
+          <span>Saya menyetujui ketentuan penggunaan materi PERISA dan Kebijakan Privasi.</span>
+        </label>
+
+        <div class="auth-error" id="authDaftarError" style="display:none;"></div>
+        <button type="button" class="auth-btn-primary" id="authDaftarSubmit">Daftar</button>
+        <button type="button" class="auth-tautan" data-langkah="authStepMasuk">Sudah punya akun? Masuk</button>
+      </div>
+
+      <!-- Akun lama: buktikan diri sekali dengan WA + PIN, lalu pilih email + password. -->
+      <div class="auth-step" id="authStepAktivasi" style="display:none;">
+        <h2 class="auth-step-title">Aktifkan Akun Lama</h2>
+        <p class="auth-step-desc">
+          Untuk akun yang dulu masuk dengan nomor WhatsApp dan PIN. Cukup
+          sekali: setelah ini Anda masuk dengan email dan password.
+        </p>
+
+        <label class="auth-label" for="authNomorInput">Nomor WhatsApp</label>
+        <input type="tel" id="authNomorInput" class="auth-input" placeholder="0812xxxxxxxx" inputmode="numeric" autocomplete="off">
+
+        <label class="auth-label" for="authPinInput" style="margin-top: 12px;">PIN lama</label>
+        <div class="auth-pin-wrap">
+          <input type="password" id="authPinInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" autocomplete="off" maxlength="12">
+          <button type="button" class="auth-pin-lihat" data-lihat="authPinInput" aria-label="Tampilkan PIN" title="Tampilkan PIN">
+            <i class="ph ph-eye"></i>
+          </button>
+        </div>
+
+        <label class="auth-label" for="authAktivasiEmail" style="margin-top: 12px;">Email baru</label>
+        <input type="email" id="authAktivasiEmail" class="auth-input" placeholder="nama@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+
+        <label class="auth-label" for="authAktivasiPassword" style="margin-top: 12px;">Password baru</label>
+        <input type="password" id="authAktivasiPassword" class="auth-input" autocomplete="new-password">
+        <p class="auth-hint">Minimal 8 karakter, berisi huruf dan angka.</p>
+
+        <label class="auth-label" for="authAktivasiUlang" style="margin-top: 8px;">Ulangi password</label>
+        <input type="password" id="authAktivasiUlang" class="auth-input" autocomplete="new-password">
+
+        <div class="auth-error" id="authAktivasiError" style="display:none;"></div>
+        <button type="button" class="auth-btn-primary" id="authAktivasiSubmit">Aktifkan &amp; Masuk</button>
+        <button type="button" class="auth-tautan" data-langkah="authStepMasuk">Kembali ke halaman masuk</button>
+      </div>
+
+      <!-- Lupa password -->
+      <div class="auth-step" id="authStepLupa" style="display:none;">
+        <h2 class="auth-step-title">Lupa Password</h2>
+        <p class="auth-step-desc">Kami kirim tautan untuk membuat password baru ke email Anda.</p>
+
+        <label class="auth-label" for="authLupaEmail">Email</label>
+        <input type="email" id="authLupaEmail" class="auth-input" placeholder="nama@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+
+        <div class="auth-error" id="authLupaError" style="display:none;"></div>
+        <div class="auth-info" id="authLupaInfo" style="display:none;"></div>
+        <button type="button" class="auth-btn-primary" id="authLupaSubmit">Kirim Tautan</button>
+        <button type="button" class="auth-tautan" data-langkah="authStepMasuk">Kembali ke halaman masuk</button>
+      </div>
+
+      <!-- Password baru (dibuka dari tautan email lupa password) -->
+      <div class="auth-step" id="authStepPasswordBaru" style="display:none;">
+        <h2 class="auth-step-title">Buat Password Baru</h2>
+        <label class="auth-label" for="authPwBaru">Password baru</label>
+        <input type="password" id="authPwBaru" class="auth-input" autocomplete="new-password">
+        <p class="auth-hint">Minimal 8 karakter, berisi huruf dan angka.</p>
+        <label class="auth-label" for="authPwBaruUlang" style="margin-top: 8px;">Ulangi password baru</label>
+        <input type="password" id="authPwBaruUlang" class="auth-input" autocomplete="new-password">
+        <div class="auth-error" id="authPwBaruError" style="display:none;"></div>
+        <button type="button" class="auth-btn-primary" id="authPwBaruSubmit">Simpan Password</button>
+      </div>
+
+      <!-- Status: pendaftaran terkirim, menunggu, ditolak, ditangguhkan -->
+      <div class="auth-step" id="authStepStatus" style="display:none;">
+        <div class="auth-status-ikon" id="authStatusIkon"><i class="ph ph-hourglass-medium"></i></div>
+        <h2 class="auth-step-title" id="authStatusJudul">Menunggu Persetujuan</h2>
+        <p class="auth-step-desc" id="authStatusPesan"></p>
+        <button type="button" class="auth-btn-secondary" data-langkah="authStepMasuk">Kembali ke halaman masuk</button>
       </div>
 
       <!-- Langkah 2: pilih profil anak (hanya kalau wali punya >1 santri) -->
@@ -342,7 +455,7 @@
         <li>
           <a class="ref-nav-item" id="drawer-ganti-pin" data-onclick="PrototypeApp.toggleMobileDrawer(); PrototypeApp.bukaGantiPin();">
             <i class="ph ph-gear-six"></i>
-            <span>Ganti PIN</span>
+            <span class="label-ganti-sandi">Ganti PIN</span>
           </a>
         </li>
         <li>
@@ -571,7 +684,7 @@
       <div class="sidebar-bottom-links">
         <a class="ref-nav-item" data-onclick="PrototypeApp.bukaGantiPin()">
           <i class="ph ph-gear-six"></i>
-          <span>Ganti PIN</span>
+          <span class="label-ganti-sandi">Ganti PIN</span>
         </a>
         <a class="ref-nav-item" id="nav-bantuan" href="/tutorial">
           <i class="ph ph-info"></i>
@@ -1199,19 +1312,23 @@
       <div class="m-sheet-grip m-only" aria-hidden="true"></div>
 
       <div class="m-sheet-scroll">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--teal-dark); margin-bottom: 4px;">Ganti PIN</h3>
-      <p style="font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px;">
+      <!-- Akun email + password (30 Nov 2026): js/ui/shell.js mengubah
+           modal ini jadi "Ganti Password" dan menyembunyikan kolom PIN lama. -->
+      <h3 id="gantiPinJudul" style="font-size: 16px; font-weight: 800; color: var(--teal-dark); margin-bottom: 4px;">Ganti PIN</h3>
+      <p id="gantiPinDesk" style="font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px;">
         PIN dipakai bersama nomor WhatsApp Anda untuk masuk. Pilih 6–12 angka
         yang tidak berurutan dan tidak berulang.
       </p>
 
-      <label class="auth-label" for="pinLamaInput">PIN sekarang</label>
-      <input type="password" id="pinLamaInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" maxlength="12" autocomplete="current-password">
+      <div id="pinLamaWrap">
+        <label class="auth-label" for="pinLamaInput">PIN sekarang</label>
+        <input type="password" id="pinLamaInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" maxlength="12" autocomplete="current-password">
+      </div>
 
-      <label class="auth-label" for="pinBaruInput" style="margin-top: 10px;">PIN baru</label>
+      <label class="auth-label" id="pinBaruLabel" for="pinBaruInput" style="margin-top: 10px;">PIN baru</label>
       <input type="password" id="pinBaruInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" maxlength="12" autocomplete="new-password">
 
-      <label class="auth-label" for="pinUlangInput" style="margin-top: 10px;">Ulangi PIN baru</label>
+      <label class="auth-label" id="pinUlangLabel" for="pinUlangInput" style="margin-top: 10px;">Ulangi PIN baru</label>
       <input type="password" id="pinUlangInput" class="auth-input auth-input-pin" placeholder="••••••" inputmode="numeric" maxlength="12" autocomplete="new-password">
 
       <div class="auth-error" id="gantiPinError" style="display:none;"></div>

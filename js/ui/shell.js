@@ -8,7 +8,7 @@
 
 import { playTone, showToast } from '../core/feedback.js';
 import { gantiPinSendiri } from '../core/pengurus-client.js';
-import { bacaSesi } from '../core/supabase-client.js';
+import { bacaSesi, getSupabaseClient } from '../core/supabase-client.js';
 
 export function toggleMobileDrawer() {
   const drawer = document.getElementById('mobileDrawerOverlay');
@@ -191,6 +191,70 @@ function tutupGantiPin() {
   setGantiPinError('');
 }
 
+/** Akun email + password (30 Nov 2026) mengganti password lewat Supabase Auth. */
+function modeSandi() {
+  return bacaSesi()?.mode === 'auth';
+}
+
+/** Sesuaikan isi modal dengan jenis akun: PIN (akun lama) atau password. */
+function aturModalSandi() {
+  const sandi = modeSandi();
+  const teks = (id, isi) => { const el = $pin(id); if (el) el.textContent = isi; };
+  teks('gantiPinJudul', sandi ? 'Ganti Password' : 'Ganti PIN');
+  teks('gantiPinDesk', sandi
+    ? 'Password dipakai bersama email Anda untuk masuk. Minimal 8 karakter, berisi huruf dan angka.'
+    : 'PIN dipakai bersama nomor WhatsApp Anda untuk masuk. Pilih 6–12 angka yang tidak berurutan dan tidak berulang.');
+  teks('pinBaruLabel', sandi ? 'Password baru' : 'PIN baru');
+  teks('pinUlangLabel', sandi ? 'Ulangi password baru' : 'Ulangi PIN baru');
+  teks('gantiPinSubmit', sandi ? 'Simpan Password Baru' : 'Simpan PIN Baru');
+  const wrapLama = $pin('pinLamaWrap');
+  if (wrapLama) wrapLama.style.display = sandi ? 'none' : '';
+  ['pinBaruInput', 'pinUlangInput'].forEach((id) => {
+    const el = $pin(id);
+    if (!el) return;
+    if (sandi) {
+      el.classList.remove('auth-input-pin');
+      el.removeAttribute('inputmode');
+      el.removeAttribute('maxlength');
+      el.placeholder = '';
+    } else {
+      el.classList.add('auth-input-pin');
+      el.setAttribute('inputmode', 'numeric');
+      el.setAttribute('maxlength', '12');
+      el.placeholder = '••••••';
+    }
+  });
+}
+
+async function simpanPasswordBaruSendiri(baru, ulang, tombol) {
+  if (!baru || !ulang) return setGantiPinError('Kedua kolom wajib diisi.');
+  if (baru.length < 8 || !/[A-Za-z]/.test(baru) || !/\d/.test(baru)) {
+    return setGantiPinError('Password minimal 8 karakter, berisi huruf dan angka.');
+  }
+  if (baru !== ulang) return setGantiPinError('Password baru dan ulangannya belum sama.');
+
+  if (tombol) {
+    tombol.disabled = true;
+    tombol.textContent = 'Menyimpan…';
+  }
+  try {
+    const { error } = await getSupabaseClient().auth.updateUser({ password: baru });
+    if (error) throw error;
+    playTone(659, 'sine', 0.14, 0.08);
+    showToast('Password berhasil diganti.');
+    tutupGantiPin();
+  } catch (e) {
+    setGantiPinError(/should be different/i.test(e?.message || '')
+      ? 'Password baru harus berbeda dari password lama.'
+      : 'Gagal mengganti password. Coba lagi.');
+  } finally {
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.textContent = 'Simpan Password Baru';
+    }
+  }
+}
+
 async function simpanPinBaru() {
   const lama = $pin('pinLamaInput')?.value.trim() || '';
   const baru = $pin('pinBaruInput')?.value.trim() || '';
@@ -198,6 +262,10 @@ async function simpanPinBaru() {
   const tombol = $pin('gantiPinSubmit');
 
   setGantiPinError('');
+  if (modeSandi()) {
+    await simpanPasswordBaruSendiri($pin('pinBaruInput')?.value || '', $pin('pinUlangInput')?.value || '', tombol);
+    return;
+  }
   if (!lama || !baru || !ulang) {
     setGantiPinError('Ketiga kolom wajib diisi.');
     return;
@@ -242,8 +310,9 @@ export function bukaGantiPin() {
   if (!modal) return;
 
   setGantiPinError('');
+  aturModalSandi();
   modal.classList.add('open');
-  $pin('pinLamaInput')?.focus();
+  $pin(modeSandi() ? 'pinBaruInput' : 'pinLamaInput')?.focus();
 
   // Dipasang sekali saja — modal ini dibuka berkali-kali selama satu sesi.
   if (!modal.dataset.terpasang) {

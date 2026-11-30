@@ -1,20 +1,27 @@
 /**
  * PERISA AZHARIYAH — Klien Supabase & Penyimpanan Sesi
  *
- * Sesi login di sini BUKAN sesi Supabase Auth bawaan (lihat
- * docs/fase-1-arsitektur.md bagian 3) — JWT diterbitkan sendiri oleh Edge
- * Function auth-otp-verify. Karena itu klien dipasangi token lewat header
- * Authorization statis, bukan lewat supabase.auth.setSession() yang
- * mengharapkan bentuk sesi bawaan Supabase (dengan refresh_token, dst).
+ * DUA JENIS SESI (30 Nov 2026):
+ *   - mode 'auth'  — akun individual: email + password lewat Supabase Auth.
+ *     Token akses & refresh disimpan & diperbarui sendiri oleh supabase-js
+ *     di localStorage 'perisa.auth'. 'perisa.sesi' hanya menyimpan data
+ *     tampilan (akun, daftar santri, santri aktif) + salinan token terbaru
+ *     untuk unggahan XHR.
+ *   - tanpa mode   — sesi PIN lama dari auth-login-pin (JWT kustom, dipasang
+ *     lewat header Authorization statis). Tetap jalan selama masa aktivasi.
+ *
+ * Bentuk objek sesi sengaja SAMA untuk keduanya, supaya seluruh aplikasi
+ * yang membaca bacaSesi().akun tidak perlu tahu bedanya.
  */
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_TERKONFIGURASI } from '../config.js';
 
 const STORAGE_KEY = 'perisa.sesi';
+export const AUTH_STORAGE_KEY = 'perisa.auth';
 
-/** @typedef {{id:string, nama:string, akun_jenis:'wali'|'staff', staff_peran:string|null}} Akun */
+/** @typedef {{id:string, nama:string, akun_jenis:'wali'|'staff'|'santri', staff_peran:string|null, email?:string}} Akun */
 /** @typedef {{id:string, nama:string, jenjang:string, inisial:string, status:string}} ProfilSantri */
-/** @typedef {{token:string, expiresAt:number, akun:Akun, santri:ProfilSantri[], santriAktifId:string|null}} Sesi */
+/** @typedef {{mode?:'auth', token:string, expiresAt:number, akun:Akun, santri:ProfilSantri[], santriAktifId:string|null}} Sesi */
 
 export { SUPABASE_TERKONFIGURASI };
 
@@ -25,7 +32,13 @@ export function bacaSesi() {
     if (!raw) return null;
     /** @type {Sesi} */
     const sesi = JSON.parse(raw);
-    if (!sesi.token || sesi.expiresAt * 1000 < Date.now()) {
+    // Sesi Supabase Auth hidup selama refresh token-nya masih tersimpan;
+    // kalau supabase-js membuangnya (logout di tab lain, refresh gagal),
+    // data tampilannya ikut tidak berlaku.
+    const mati = sesi.mode === 'auth'
+      ? !localStorage.getItem(AUTH_STORAGE_KEY)
+      : !sesi.token || sesi.expiresAt * 1000 < Date.now();
+    if (mati) {
       localStorage.removeItem(STORAGE_KEY);
       return null;
     }
@@ -50,16 +63,28 @@ export function pilihProfilSantri(santriId) {
 
 export function keluar() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+}
+
+/** Salin token akses terbaru (dipanggil saat supabase-js memperbaruinya). */
+export function perbaruiTokenSesi(token) {
+  const sesi = bacaSesi();
+  if (!sesi || sesi.mode !== 'auth' || !token) return;
+  sesi.token = token;
+  simpanSesi(sesi);
 }
 
 let clientCache = null;
 let clientCacheToken = null;
 
 /**
- * Klien Supabase. Dipasangi token sesi kustom sebagai header Authorization
- * kalau sudah login, supaya kebijakan RLS (auth.uid(), auth.jwt()) melihat
- * identitas yang benar. Tanpa sesi, klien tetap bisa dipakai memanggil
- * Edge Function login (yang memang belum butuh identitas).
+ * Klien Supabase.
+ *
+ * Sesi Supabase Auth (dan belum login): satu klien yang menyimpan &
+ * memperbarui sesinya sendiri — signInWithPassword lewat klien ini langsung
+ * membuat permintaan berikutnya membawa token yang benar.
+ * Sesi PIN lama: token kustom dipasang sebagai header Authorization, seperti
+ * sebelum 30 Nov 2026.
  */
 export function getSupabaseClient() {
   if (!SUPABASE_TERKONFIGURASI) {
@@ -73,15 +98,25 @@ export function getSupabaseClient() {
   }
 
   const sesi = bacaSesi();
-  const token = sesi ? sesi.token : null;
+  // Kunci cache: token PIN lama, atau 'auth' untuk klien Supabase Auth.
+  const kunci = sesi && sesi.mode !== 'auth' ? sesi.token : 'auth';
 
-  if (clientCache && clientCacheToken === token) return clientCache;
+  if (clientCache && clientCacheToken === kunci) return clientCache;
 
-  clientCache = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: token ? { headers: { Authorization: `Bearer ${token}` } } : {},
-  });
-  clientCacheToken = token;
+  clientCache = kunci === 'auth'
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storageKey: AUTH_STORAGE_KEY,
+        },
+      })
+    : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${kunci}` } },
+      });
+  clientCacheToken = kunci;
   return clientCache;
 }
 

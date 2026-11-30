@@ -94,13 +94,15 @@ export function periksaStaffAktif(
  * boleh lagi mengumpulkan XP — sebelum audit, itu masih bisa.
  */
 export function periksaSantriBolehBelajar(
-  santri: { wali_id?: unknown; status?: unknown } | null,
+  santri: { id?: unknown; wali_id?: unknown; status?: unknown } | null,
   sesi: SessionClaims,
 ): HasilPeriksa {
   if (!santri) return { boleh: false, alasan: 'Santri tidak ditemukan.' };
 
   const milikWaliIni = sesi.akunJenis === 'wali' && santri.wali_id === sesi.akunId;
-  if (!milikWaliIni && sesi.akunJenis !== 'staff') {
+  // Santri berakun sendiri (30 Nov 2026): santri.id = id akunnya.
+  const dirinyaSendiri = sesi.akunJenis === 'santri' && santri.id === sesi.akunId;
+  if (!milikWaliIni && !dirinyaSendiri && sesi.akunJenis !== 'staff') {
     return { boleh: false, alasan: 'Tidak berhak bertindak atas nama santri ini.' };
   }
   if (santri.status !== 'aktif') {

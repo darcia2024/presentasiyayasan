@@ -54,6 +54,33 @@ async function panggilFungsi(nama, body) {
   return data;
 }
 
+/* ------------------------------------------------ AKUN & PERSETUJUAN (30 Nov 2026) */
+
+const KOLOM_AKUN = 'id, jenis, nama, email, nomor_wa, status, alasan_status, diputuskan_at, setuju_ketentuan_versi, catatan_daftar, dibuat_at';
+
+/**
+ * Daftar akun untuk Super Admin (RLS akun_select_admin).
+ * @param {string|null} status null = semua status
+ */
+export async function daftarAkun(status = null) {
+  const client = getSupabaseClient();
+  let q = client.from('akun').select(KOLOM_AKUN).order('dibuat_at', { ascending: false }).limit(500);
+  if (status) q = q.eq('status', status);
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+/**
+ * Setujui / tolak / tangguhkan / nonaktifkan / aktifkan kembali sebuah akun.
+ * @param {string} akunId
+ * @param {'setujui'|'tolak'|'tangguhkan'|'nonaktifkan'|'aktifkan'} aksi
+ * @param {string} [alasan] wajib untuk tolak, tangguhkan, nonaktifkan
+ */
+export async function putuskanAkun(akunId, aksi, alasan = '') {
+  return panggilFungsi('putuskan-akun', { akun_id: akunId, aksi, alasan });
+}
+
 /* ------------------------------------------------------------- RINGKASAN */
 
 /* -------------------------------------------------------- DASHBOARD YAYASAN */

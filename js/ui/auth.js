@@ -1,5 +1,18 @@
 /**
- * PERISA AZHARIYAH — Gerbang Login (Wali + Staff)
+ * PERISA AZHARIYAH — Gerbang Login
+ *
+ * AKUN INDIVIDUAL (30 Nov 2026). Alur sekarang:
+ *   Masuk   : email + password (Supabase Auth) -> baca baris `akun` ->
+ *             status aktif? -> (wali dengan >1 anak: pilih profil) -> masuk.
+ *             Status lain (menunggu/ditolak/ditangguhkan/nonaktif) berhenti
+ *             di layar status, tanpa sesi.
+ *   Daftar  : signUp dengan jenis yang diminta + persetujuan ketentuan.
+ *             Baris akun dibuat trigger basis data berstatus 'menunggu'.
+ *   Aktivasi: akun lama membuktikan diri sekali dengan WA + PIN
+ *             (Edge Function aktivasi-akun-lama), lalu langsung masuk.
+ *   Lupa    : resetPasswordForEmail -> tautan email -> Buat Password Baru.
+ *
+ * Catatan lama (sebelum akun individual):
  *
  * Alur: nomor WA + PIN -> (kalau wali punya lebih dari satu anak) pilih
  * profil santri -> masuk.
@@ -22,6 +35,7 @@ import {
   keluar,
   segarkanKlien,
   pesanGalatJaringan,
+  perbaruiTokenSesi,
   SUPABASE_TERKONFIGURASI,
 } from '../core/supabase-client.js';
 import { playTone, showToast } from '../core/feedback.js';
@@ -34,17 +48,104 @@ import {
 import { jenjangUntukSesiStaff } from '../core/guru-client.js';
 import { escapeHtml } from '../core/html.js';
 import { BOLEH_MODE_PENGEMBANGAN } from '../config.js';
-import { terapkanKunciFase, fiturTerkunci } from './fase.js';
+import { terapkanKunciFase, fiturTerkunci, jenjangAktif } from './fase.js';
 
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
 
 const $ = (id) => document.getElementById(id);
 
+const LANGKAH = [
+  'authStepMasuk', 'authStepDaftar', 'authStepAktivasi', 'authStepLupa',
+  'authStepPasswordBaru', 'authStepStatus', 'authStepProfil',
+];
+
 function tampilkanLangkah(langkah) {
-  ['authStepMasuk', 'authStepProfil'].forEach((id) => {
+  LANGKAH.forEach((id) => {
     const el = $(id);
     if (el) el.style.display = id === langkah ? 'flex' : 'none';
   });
+  // Pesan galat langkah sebelumnya tidak boleh ikut terbawa.
+  ['authMasukError', 'authDaftarError', 'authAktivasiError', 'authLupaError', 'authPwBaruError']
+    .forEach((id) => setError(id, ''));
+  const gate = $('authGate');
+  if (gate) gate.scrollTop = 0;
+}
+
+/* ---------------------------------------------------- aturan akun (klien) */
+// Sama dengan supabase/functions/_shared/akun.ts — diperiksa di sini supaya
+// salah ketik tidak perlu menempuh jaringan; server tetap memeriksa ulang.
+const PASSWORD_MIN = 8;
+
+function salahPassword(pw) {
+  if (typeof pw !== 'string' || pw.length < PASSWORD_MIN) return `Password minimal ${PASSWORD_MIN} karakter.`;
+  if (pw.length > 72) return 'Password maksimal 72 karakter.';
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Password harus berisi huruf dan angka.';
+  return '';
+}
+
+function salahEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Format email tidak dikenali.';
+}
+
+/** Pesan Supabase Auth (bahasa Inggris) -> bahasa pengguna. */
+function terjemahkanGalatAuth(error) {
+  const pesan = String(error?.message || '');
+  if (/invalid login credentials/i.test(pesan)) return 'Email atau password salah.';
+  if (/email not confirmed/i.test(pesan)) return 'Email belum dikonfirmasi. Buka email dari PERISA dan klik tautan konfirmasinya dulu.';
+  if (/already registered|already been registered|user already exists/i.test(pesan)) return 'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lupa password".';
+  if (/rate limit|too many/i.test(pesan)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
+  if (/banned/i.test(pesan)) return 'Akun ini sedang ditangguhkan. Hubungi pengurus yayasan.';
+  if (/password should be|weak password/i.test(pesan)) return 'Password terlalu lemah. Pakai minimal 8 karakter dengan huruf dan angka.';
+  if (/failed to fetch|network/i.test(pesan)) return 'Server PERISA sedang tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.';
+  return pesan || 'Terjadi kesalahan. Coba lagi.';
+}
+
+const STATUS_TAMPIL = {
+  menunggu: {
+    ikon: 'ph-hourglass-medium',
+    judul: 'Menunggu Persetujuan',
+    pesan: 'Akun Anda sudah terdaftar dan sedang menunggu persetujuan Super Admin yayasan. Silakan masuk lagi setelah disetujui.',
+  },
+  ditolak: {
+    ikon: 'ph-x-circle',
+    judul: 'Pendaftaran Tidak Disetujui',
+    pesan: 'Pendaftaran akun Anda tidak disetujui. Hubungi pengurus yayasan bila ada pertanyaan.',
+  },
+  ditangguhkan: {
+    ikon: 'ph-pause-circle',
+    judul: 'Akun Ditangguhkan',
+    pesan: 'Akun Anda sedang ditangguhkan sementara. Hubungi pengurus yayasan.',
+  },
+  nonaktif: {
+    ikon: 'ph-prohibit',
+    judul: 'Akun Dinonaktifkan',
+    pesan: 'Akun Anda sudah dinonaktifkan. Hubungi pengurus yayasan.',
+  },
+  terkirim: {
+    ikon: 'ph-envelope-simple',
+    judul: 'Pendaftaran Terkirim',
+    pesan: '',
+  },
+};
+
+function tampilkanStatus(kunci, pesanTambahan = '', alasan = '') {
+  const s = STATUS_TAMPIL[kunci] || STATUS_TAMPIL.menunggu;
+  const ikon = $('authStatusIkon');
+  if (ikon) {
+    const i = document.createElement('i');
+    i.className = `ph ${s.ikon}`;
+    ikon.replaceChildren(i);
+  }
+  const judul = $('authStatusJudul');
+  if (judul) judul.textContent = s.judul;
+  const pesan = $('authStatusPesan');
+  if (pesan) {
+    pesan.textContent = [pesanTambahan || s.pesan, alasan ? `Catatan dari pengurus: ${alasan}` : '']
+      .filter(Boolean)
+      .join('\n\n');
+    pesan.style.whiteSpace = 'pre-line';
+  }
+  tampilkanLangkah('authStepStatus');
 }
 
 function setError(idElemen, pesan) {
@@ -85,97 +186,358 @@ async function ambilPesanError(data, error, fallback) {
 }
 
 /**
- * Tombol mata di kolom PIN.
+ * Tombol mata di kolom PIN/password ([data-lihat="idInput"]).
  *
- * Bukan hiasan: PIN diketik tertutup di ponsel dengan papan ketik angka,
- * dan wali yang salah ketik tidak punya cara membedakannya dari PIN yang
- * memang salah. Lima kali begitu, akunnya terkunci 15 menit — dan yang
- * menanggung teleponnya adalah pengurus.
+ * Bukan hiasan: PIN dan password diketik tertutup di ponsel, dan orang yang
+ * salah ketik tidak punya cara membedakannya dari sandi yang memang salah.
  */
-function pasangTombolLihatPin() {
-  const tombol = $('authPinLihat');
-  const input = $('authPinInput');
-  if (!tombol || !input) return;
-
-  tombol.addEventListener('click', () => {
-    const terlihat = input.type === 'text';
-    input.type = terlihat ? 'password' : 'text';
-    tombol.setAttribute('aria-label', terlihat ? 'Tampilkan PIN' : 'Sembunyikan PIN');
-    const ikon = tombol.querySelector('i');
-    if (ikon) ikon.className = terlihat ? 'ph ph-eye' : 'ph ph-eye-slash';
-    input.focus();
+function pasangTombolLihat() {
+  document.querySelectorAll('#authGate [data-lihat]').forEach((tombol) => {
+    const input = $(tombol.dataset.lihat);
+    if (!input) return;
+    tombol.addEventListener('click', () => {
+      const terlihat = input.type === 'text';
+      input.type = terlihat ? 'password' : 'text';
+      tombol.setAttribute('aria-label', terlihat ? 'Tampilkan' : 'Sembunyikan');
+      const ikon = tombol.querySelector('i');
+      if (ikon) ikon.className = terlihat ? 'ph ph-eye' : 'ph ph-eye-slash';
+      input.focus();
+    });
   });
 }
 
-/** Satu-satunya jalan masuk: nomor WhatsApp + PIN. */
-async function masuk() {
-  const inputNomor = $('authNomorInput');
-  const inputPin = $('authPinInput');
-  if (!inputNomor || !inputPin) return;
+/* ------------------------------------------------------------------ MASUK */
 
-  const nomor = inputNomor.value.trim();
-  const pin = inputPin.value.trim();
+/**
+ * Sesudah Supabase Auth menerima email + password: baca baris akun, tolak
+ * yang belum/tidak aktif, susun sesi tampilan, lalu masuk.
+ *
+ * @returns {Promise<string>} '' kalau berhasil, atau pesan untuk ditampilkan.
+ */
+async function lanjutkanSesudahMasukAuth(client, user, session) {
+  const { data: akun, error } = await client
+    .from('akun')
+    .select('id, jenis, nama, email, status, alasan_status')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error || !akun) {
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    return 'Akun ini belum terdaftar di PERISA. Hubungi pengurus yayasan.';
+  }
+
+  if (akun.status !== 'aktif') {
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    tampilkanStatus(akun.status, '', akun.alasan_status || '');
+    return null; // layar status sudah tampil
+  }
+
+  // Klaim akun_jenis diisi Custom Access Token Hook. Token yang terbit
+  // sebelum akun disetujui belum membawanya — perbarui sekali.
+  let sesiAuth = session;
+  if (!bacaKlaim(sesiAuth?.access_token).akun_jenis) {
+    const { data: segar } = await client.auth.refreshSession();
+    sesiAuth = segar?.session || sesiAuth;
+  }
+  if (!bacaKlaim(sesiAuth?.access_token).akun_jenis) {
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    return 'Server belum siap: hook klaim akun belum diaktifkan di Supabase. Hubungi pengembang.';
+  }
+
+  const akunJenis = akun.jenis === 'superadmin' || akun.jenis === 'guru' ? 'staff' : akun.jenis;
+  const staffPeran = akun.jenis === 'superadmin' ? 'superadmin' : akun.jenis === 'guru' ? 'pengajar' : null;
+
+  let daftarSantri = [];
+  if (akun.jenis === 'wali') {
+    const { data } = await client
+      .from('santri')
+      .select('id, nama, jenjang, inisial, status')
+      .eq('wali_id', akun.id)
+      .eq('status', 'aktif');
+    daftarSantri = data || [];
+  } else if (akun.jenis === 'santri') {
+    const { data } = await client
+      .from('santri')
+      .select('id, nama, jenjang, inisial, status')
+      .eq('id', akun.id)
+      .maybeSingle();
+    daftarSantri = data ? [data] : [];
+  }
+
+  const santriAktif = daftarSantri.length === 1 ? daftarSantri[0].id : null;
+  simpanSesi({
+    mode: 'auth',
+    token: sesiAuth.access_token,
+    // Batas tampilan saja — keabsahan sesi dipegang refresh token Supabase.
+    expiresAt: Math.floor(Date.now() / 1000) + 30 * 24 * 3600,
+    akun: { id: akun.id, nama: akun.nama, email: akun.email, akun_jenis: akunJenis, staff_peran: staffPeran },
+    santri: daftarSantri,
+    santriAktifId: santriAktif,
+  });
+
+  playTone(659, 'sine', 0.14, 0.08);
+
+  if (akunJenis === 'wali' && daftarSantri.length > 1) {
+    renderPemilihProfil(daftarSantri);
+    tampilkanLangkah('authStepProfil');
+    return '';
+  }
+  if (santriAktif) terapkanProfil(daftarSantri[0]);
+  selesai();
+  return '';
+}
+
+/** Isi klaim JWT (tanpa verifikasi — hanya untuk keputusan tampilan). */
+function bacaKlaim(token) {
+  try {
+    const bagian = String(token || '').split('.')[1];
+    const json = atob(bagian.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json) || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+async function masuk() {
+  const inputEmail = $('authEmailInput');
+  const inputPw = $('authPasswordInput');
+  if (!inputEmail || !inputPw) return;
+
+  const email = inputEmail.value.trim().toLowerCase();
+  const password = inputPw.value;
 
   setError('authMasukError', '');
-  if (!nomor) {
-    setError('authMasukError', 'Masukkan nomor WhatsApp yang terdaftar.');
-    inputNomor.focus();
+  if (!email || salahEmail(email)) {
+    setError('authMasukError', 'Masukkan email akun Anda.');
+    inputEmail.focus();
     return;
   }
-  if (!pin) {
-    setError('authMasukError', 'Masukkan PIN dari Super Admin yayasan.');
-    inputPin.focus();
+  if (!password) {
+    setError('authMasukError', 'Masukkan password.');
+    inputPw.focus();
     return;
   }
 
   setMemuat('authMasukSubmit', true, 'Masuk');
   try {
     const client = getSupabaseClient();
-    const { data, error } = await client.functions.invoke('auth-login-pin', {
-      body: { nomor_wa: nomor, pin },
-    });
-
-    if (error || !data?.ok) {
-      setError('authMasukError', await ambilPesanError(data, error, 'Gagal masuk. Coba lagi.'));
-      // Kosongkan PIN-nya saja, bukan nomornya — yang salah ketik hampir
-      // selalu PIN, dan mengetik ulang nomor setiap kali gagal itu menyiksa
-      // di ponsel.
-      inputPin.value = '';
-      inputPin.focus();
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error || !data?.user) {
+      setError('authMasukError', terjemahkanGalatAuth(error));
+      inputPw.value = '';
+      inputPw.focus();
       return;
     }
-
-    const santriAktif =
-      data.akun.akun_jenis === 'wali' && data.santri?.length === 1 ? data.santri[0].id : null;
-
-    simpanSesi({
-      token: data.access_token,
-      expiresAt: data.expires_at,
-      akun: data.akun,
-      santri: data.santri || [],
-      santriAktifId: santriAktif,
-    });
-    segarkanKlien();
-
-    // PIN tidak boleh tertinggal di DOM sesudah dipakai.
-    inputPin.value = '';
-
-    playTone(659, 'sine', 0.14, 0.08);
-
-    if (data.akun.akun_jenis === 'wali' && (data.santri || []).length > 1) {
-      renderPemilihProfil(data.santri);
-      tampilkanLangkah('authStepProfil');
-      return;
-    }
-
-    if (santriAktif) {
-      terapkanProfil(data.santri[0]);
-    }
-    selesai();
+    inputPw.value = '';
+    const pesan = await lanjutkanSesudahMasukAuth(client, data.user, data.session);
+    if (pesan) setError('authMasukError', pesan);
   } catch (e) {
-    setError('authMasukError', e.message || 'Terjadi kesalahan jaringan.');
+    setError('authMasukError', terjemahkanGalatAuth(e));
   } finally {
     setMemuat('authMasukSubmit', false, 'Masuk');
+  }
+}
+
+/* ----------------------------------------------------------------- DAFTAR */
+
+let ketentuanVersi = null;
+
+async function muatKetentuan() {
+  const wadah = $('authKetentuanIsi');
+  try {
+    const { data } = await getSupabaseClient()
+      .from('ketentuan_versi')
+      .select('versi, judul, isi')
+      .order('versi', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (data) {
+      ketentuanVersi = data.versi;
+      if (wadah) wadah.textContent = `${data.judul}\n\n${data.isi}`;
+      return;
+    }
+  } catch (_) { /* jatuh ke pesan di bawah */ }
+  if (wadah) wadah.textContent = 'Ketentuan belum bisa dimuat. Coba muat ulang halaman.';
+}
+
+function siapkanFormDaftar() {
+  const pilihJenjang = $('authDaftarJenjang');
+  if (pilihJenjang && !pilihJenjang.options.length) {
+    // Hanya jenjang yang terbuka di fase ini (js/ui/fase.js).
+    jenjangAktif().forEach((j) => {
+      const opsi = document.createElement('option');
+      opsi.value = j;
+      opsi.textContent = NAMA_JENJANG[j] || j.toUpperCase();
+      pilihJenjang.appendChild(opsi);
+    });
+  }
+  const jenis = $('authDaftarJenis');
+  const wrapJenjang = $('authDaftarJenjangWrap');
+  const sesuaikan = () => {
+    if (wrapJenjang) wrapJenjang.style.display = jenis?.value === 'santri' ? '' : 'none';
+  };
+  jenis?.addEventListener('change', sesuaikan);
+  sesuaikan();
+}
+
+async function daftar() {
+  const jenis = $('authDaftarJenis')?.value || '';
+  const jenjang = $('authDaftarJenjang')?.value || 'sd';
+  const nama = ($('authDaftarNama')?.value || '').trim().replace(/\s+/g, ' ');
+  const email = ($('authDaftarEmail')?.value || '').trim().toLowerCase();
+  const password = $('authDaftarPassword')?.value || '';
+  const ulang = $('authDaftarUlang')?.value || '';
+  const setuju = $('authDaftarSetuju')?.checked;
+
+  setError('authDaftarError', '');
+  if (!['santri', 'wali', 'guru'].includes(jenis)) return setError('authDaftarError', 'Pilih jenis akun.');
+  if (nama.length < 3) return setError('authDaftarError', 'Tulis nama lengkap (minimal 3 huruf).');
+  if (salahEmail(email)) return setError('authDaftarError', salahEmail(email));
+  if (salahPassword(password)) return setError('authDaftarError', salahPassword(password));
+  if (password !== ulang) return setError('authDaftarError', 'Password dan ulangannya belum sama.');
+  if (!setuju) return setError('authDaftarError', 'Centang persetujuan ketentuan penggunaan materi dulu.');
+  if (!ketentuanVersi) return setError('authDaftarError', 'Ketentuan belum termuat. Muat ulang halaman lalu coba lagi.');
+
+  setMemuat('authDaftarSubmit', true, 'Daftar');
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${location.origin}/`,
+        data: {
+          jenis,
+          nama,
+          ...(jenis === 'santri' ? { jenjang } : {}),
+          setuju_ketentuan_versi: ketentuanVersi,
+        },
+      },
+    });
+    if (error) {
+      setError('authDaftarError', terjemahkanGalatAuth(error));
+      return;
+    }
+    // Supabase sengaja tidak memberi tahu kalau email sudah terdaftar (supaya
+    // daftar email pengguna tidak bisa ditebak). Tanda khasnya: identities kosong.
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setError('authDaftarError', 'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lupa password".');
+      return;
+    }
+    // Kalau konfirmasi email dimatikan, signUp langsung memberi sesi —
+    // akunnya tetap menunggu persetujuan, jadi sesinya tidak dipakai.
+    if (data?.session) await client.auth.signOut({ scope: 'local' }).catch(() => {});
+
+    ['authDaftarPassword', 'authDaftarUlang'].forEach((id) => { if ($(id)) $(id).value = ''; });
+    playTone(659, 'sine', 0.14, 0.08);
+    tampilkanStatus(
+      'terkirim',
+      data?.session
+        ? 'Pendaftaran Anda sudah kami terima dan sedang menunggu persetujuan Super Admin yayasan. Silakan masuk lagi setelah disetujui.'
+        : `Kami mengirim email konfirmasi ke ${email}. Klik tautan di email itu, lalu tunggu persetujuan Super Admin yayasan sebelum masuk.`,
+    );
+  } catch (e) {
+    setError('authDaftarError', terjemahkanGalatAuth(e));
+  } finally {
+    setMemuat('authDaftarSubmit', false, 'Daftar');
+  }
+}
+
+/* ---------------------------------------------------- AKTIVASI AKUN LAMA */
+
+async function aktivasi() {
+  const nomor = ($('authNomorInput')?.value || '').trim();
+  const pin = ($('authPinInput')?.value || '').trim();
+  const email = ($('authAktivasiEmail')?.value || '').trim().toLowerCase();
+  const password = $('authAktivasiPassword')?.value || '';
+  const ulang = $('authAktivasiUlang')?.value || '';
+
+  setError('authAktivasiError', '');
+  if (!nomor) return setError('authAktivasiError', 'Masukkan nomor WhatsApp akun lama.');
+  if (!pin) return setError('authAktivasiError', 'Masukkan PIN lama.');
+  if (salahEmail(email)) return setError('authAktivasiError', salahEmail(email));
+  if (salahPassword(password)) return setError('authAktivasiError', salahPassword(password));
+  if (password !== ulang) return setError('authAktivasiError', 'Password dan ulangannya belum sama.');
+
+  setMemuat('authAktivasiSubmit', true, 'Aktifkan & Masuk');
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.functions.invoke('aktivasi-akun-lama', {
+      body: { nomor_wa: nomor, pin, email, password },
+    });
+    if (error || !data?.ok) {
+      setError('authAktivasiError', await ambilPesanError(data, error, 'Gagal mengaktifkan akun. Coba lagi.'));
+      if ($('authPinInput')) $('authPinInput').value = '';
+      return;
+    }
+    if ($('authPinInput')) $('authPinInput').value = '';
+
+    const masukHasil = await client.auth.signInWithPassword({ email, password });
+    ['authAktivasiPassword', 'authAktivasiUlang'].forEach((id) => { if ($(id)) $(id).value = ''; });
+    if (masukHasil.error || !masukHasil.data?.user) {
+      // Akunnya sudah aktif; tinggal masuk biasa.
+      tampilkanLangkah('authStepMasuk');
+      if ($('authEmailInput')) $('authEmailInput').value = email;
+      setError('authMasukError', 'Akun sudah diaktifkan. Silakan masuk dengan email dan password baru Anda.');
+      return;
+    }
+    const pesan = await lanjutkanSesudahMasukAuth(client, masukHasil.data.user, masukHasil.data.session);
+    if (pesan) setError('authAktivasiError', pesan);
+  } catch (e) {
+    setError('authAktivasiError', terjemahkanGalatAuth(e));
+  } finally {
+    setMemuat('authAktivasiSubmit', false, 'Aktifkan & Masuk');
+  }
+}
+
+/* --------------------------------------------------------- LUPA PASSWORD */
+
+async function kirimTautanLupa() {
+  const email = ($('authLupaEmail')?.value || '').trim().toLowerCase();
+  setError('authLupaError', '');
+  const info = $('authLupaInfo');
+  if (info) info.style.display = 'none';
+  if (salahEmail(email)) return setError('authLupaError', salahEmail(email));
+
+  setMemuat('authLupaSubmit', true, 'Kirim Tautan');
+  try {
+    const { error } = await getSupabaseClient().auth.resetPasswordForEmail(email, {
+      redirectTo: `${location.origin}/`,
+    });
+    if (error) return setError('authLupaError', terjemahkanGalatAuth(error));
+    // Jawaban sama apakah emailnya terdaftar atau tidak — sengaja.
+    if (info) {
+      info.textContent = `Kalau ${email} terdaftar, tautan untuk membuat password baru sudah dikirim. Periksa kotak masuk dan folder spam.`;
+      info.style.display = 'block';
+    }
+  } catch (e) {
+    setError('authLupaError', terjemahkanGalatAuth(e));
+  } finally {
+    setMemuat('authLupaSubmit', false, 'Kirim Tautan');
+  }
+}
+
+async function simpanPasswordBaru() {
+  const pw = $('authPwBaru')?.value || '';
+  const ulang = $('authPwBaruUlang')?.value || '';
+  setError('authPwBaruError', '');
+  if (salahPassword(pw)) return setError('authPwBaruError', salahPassword(pw));
+  if (pw !== ulang) return setError('authPwBaruError', 'Password dan ulangannya belum sama.');
+
+  setMemuat('authPwBaruSubmit', true, 'Simpan Password');
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.updateUser({ password: pw });
+    if (error) return setError('authPwBaruError', terjemahkanGalatAuth(error));
+    ['authPwBaru', 'authPwBaruUlang'].forEach((id) => { if ($(id)) $(id).value = ''; });
+    showToast('Password baru tersimpan.');
+    const { data: sesiData } = await client.auth.getSession();
+    const pesan = await lanjutkanSesudahMasukAuth(client, data.user, sesiData?.session);
+    if (pesan) setError('authPwBaruError', pesan);
+  } catch (e) {
+    setError('authPwBaruError', terjemahkanGalatAuth(e));
+  } finally {
+    setMemuat('authPwBaruSubmit', false, 'Simpan Password');
   }
 }
 
@@ -393,11 +755,15 @@ function terapkanVisibilitasStaff() {
  * audit M12.
  */
 function terapkanVisibilitasSesi() {
-  const ada = Boolean(bacaSesi());
+  const sesi = bacaSesi();
+  const ada = Boolean(sesi);
   ['sidebarLogout', 'drawerLogout'].forEach((id) => {
     const el = $(id);
     if (el) el.style.display = ada ? '' : 'none';
   });
+  // Akun email + password mengganti password, bukan PIN.
+  const label = sesi?.mode === 'auth' ? 'Ganti Password' : 'Ganti PIN';
+  document.querySelectorAll('.label-ganti-sandi').forEach((el) => { el.textContent = label; });
 }
 
 /**
@@ -506,12 +872,20 @@ export function initAuthGate() {
     return;
   }
 
+  // Tautan dari email (konfirmasi pendaftaran / lupa password) membawa
+  // penanda di hash URL. Dibaca SEBELUM klien dibuat, karena supabase-js
+  // langsung membersihkan hash itu begitu ia membacanya.
+  const hash = location.hash || '';
+  const dariEmailDaftar = /type=signup/.test(hash);
+  const dariEmailPulih = /type=recovery/.test(hash);
+  pantauSesiAuth(dariEmailDaftar, dariEmailPulih);
+
   const sesi = bacaSesi();
-  if (sesi && (sesi.akun.akun_jenis === 'staff' || sesi.santriAktifId || sesi.santri.length <= 1)) {
+  if (!dariEmailPulih && sesi && (sesi.akun.akun_jenis === 'staff' || sesi.santriAktifId || sesi.santri.length <= 1)) {
     if (sesi.santri.length === 1 && !sesi.santriAktifId) {
       pilihProfilSantri(sesi.santri[0].id);
     }
-    if (sesi.akun.akun_jenis === 'wali' && sesi.santri.length >= 1) {
+    if ((sesi.akun.akun_jenis === 'wali' || sesi.akun.akun_jenis === 'santri') && sesi.santri.length >= 1) {
       const aktif = sesi.santri.find((s) => s.id === (sesi.santriAktifId || sesi.santri[0].id));
       if (aktif) terapkanProfil(aktif);
     }
@@ -524,7 +898,9 @@ export function initAuthGate() {
     return;
   }
 
-  if (sesi && sesi.akun.akun_jenis === 'wali' && sesi.santri.length > 1) {
+  if (dariEmailPulih) {
+    tampilkanLangkah('authStepPasswordBaru');
+  } else if (sesi && sesi.akun.akun_jenis === 'wali' && sesi.santri.length > 1) {
     renderPemilihProfil(sesi.santri);
     tampilkanLangkah('authStepProfil');
   } else {
@@ -534,18 +910,96 @@ export function initAuthGate() {
   gate.style.display = 'flex';
   document.body.classList.add('auth-gate-open');
 
+  pasangGerbang();
+}
+
+/** Pasang semua tombol & tombol Enter di gerbang login (sekali saja). */
+function pasangGerbang() {
+  const gate = $('authGate');
+  if (!gate || gate.dataset.terpasang) return;
+  gate.dataset.terpasang = '1';
+
+  gate.querySelectorAll('[data-langkah]').forEach((tombol) => {
+    tombol.addEventListener('click', () => {
+      const tujuan = tombol.dataset.langkah;
+      if (tujuan === 'authStepDaftar') muatKetentuan();
+      tampilkanLangkah(tujuan);
+    });
+  });
+  pasangTombolLihat();
+  siapkanFormDaftar();
+
   $('authMasukSubmit')?.addEventListener('click', masuk);
-  pasangTombolLihatPin();
-  $('authNomorInput')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') $('authPinInput')?.focus();
+  $('authDaftarSubmit')?.addEventListener('click', daftar);
+  $('authAktivasiSubmit')?.addEventListener('click', aktivasi);
+  $('authLupaSubmit')?.addEventListener('click', kirimTautanLupa);
+  $('authPwBaruSubmit')?.addEventListener('click', simpanPasswordBaru);
+
+  const enterKe = (idInput, aksi) => {
+    $(idInput)?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') aksi();
+    });
+  };
+  enterKe('authEmailInput', () => $('authPasswordInput')?.focus());
+  enterKe('authPasswordInput', masuk);
+  enterKe('authLupaEmail', kirimTautanLupa);
+  enterKe('authPwBaruUlang', simpanPasswordBaru);
+  enterKe('authAktivasiUlang', aktivasi);
+  enterKe('authDaftarUlang', () => $('authDaftarSetuju')?.focus());
+}
+
+/**
+ * Dengarkan perubahan sesi Supabase Auth:
+ *   - token diperbarui  -> salin ke sesi tampilan (dipakai unggahan XHR)
+ *   - sesi dicabut      -> (mis. akun ditangguhkan & refresh ditolak) keluar
+ *   - tautan konfirmasi -> akun masih menunggu persetujuan, jangan dipakai
+ */
+function pantauSesiAuth(dariEmailDaftar, dariEmailPulih) {
+  let client;
+  try {
+    client = getSupabaseClient();
+  } catch (_) {
+    return;
+  }
+  if (!client?.auth?.onAuthStateChange) return;
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'TOKEN_REFRESHED' && session?.access_token) {
+      perbaruiTokenSesi(session.access_token);
+    } else if (event === 'SIGNED_OUT' && bacaSesi()?.mode === 'auth') {
+      keluar();
+      segarkanKlien();
+      location.reload();
+    } else if (event === 'PASSWORD_RECOVERY') {
+      const gate = $('authGate');
+      if (gate) gate.style.display = 'flex';
+      document.body.classList.add('auth-gate-open');
+      tampilkanLangkah('authStepPasswordBaru');
+      pasangGerbang();
+    }
   });
-  $('authPinInput')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') masuk();
-  });
+
+  if (dariEmailDaftar && !dariEmailPulih) {
+    // Email sudah terkonfirmasi. Sesi yang ikut dari tautan dibuang —
+    // akunnya belum tentu sudah disetujui; orangnya masuk sendiri nanti.
+    setTimeout(async () => {
+      await client.auth.signOut({ scope: 'local' }).catch(() => {});
+      tampilkanStatus(
+        'menunggu',
+        'Email Anda sudah terkonfirmasi. Akun sedang menunggu persetujuan Super Admin yayasan — silakan masuk setelah disetujui.',
+      );
+    }, 0);
+  }
 }
 
 /** Dipanggil dari dropdown profil — "Keluar". */
-export function logout() {
+export async function logout() {
+  const sesi = bacaSesi();
+  if (sesi?.mode === 'auth') {
+    try {
+      await getSupabaseClient().auth.signOut({ scope: 'local' });
+    } catch (_) { /* tetap keluar di perangkat ini */ }
+  }
   keluar();
   segarkanKlien();
   location.reload();

@@ -40,6 +40,8 @@ import {
   verifikasiInfaq,
   daftarSertifikat,
   laporanProgresKelas,
+  daftarAkun,
+  putuskanAkun,
 } from '../core/pengurus-client.js';
 import { terbitkanDanUnggahSertifikat, unduhBlob } from './sertifikat-admin.js';
 
@@ -64,6 +66,7 @@ function pilihanJenjang() {
 
 const TABS = [
   { key: 'ringkasan', label: 'Ringkasan' },
+  { key: 'akun', label: 'Akun & Persetujuan' },
   { key: 'santri', label: 'Santri & Wali' },
   { key: 'guru', label: 'Guru' },
   { key: 'kelas', label: 'Kelas' },
@@ -185,7 +188,7 @@ async function render() {
   root.appendChild(body);
 
   const muat = {
-    ringkasan: renderRingkasan, santri: renderSantri, guru: renderGuru, kelas: renderKelas,
+    ringkasan: renderRingkasan, akun: renderAkun, santri: renderSantri, guru: renderGuru, kelas: renderKelas,
     infaq: renderInfaq, sertifikat: renderSertifikatTab, laporan: renderLaporan,
   };
   const fn = muat[STATE.tab];
@@ -213,6 +216,7 @@ const NAV_PANEL = {
 
 /** Pintasan ke pekerjaan yang paling sering dilakukan pengurus. */
 const AKSI_CEPAT = [
+  { ikon: 'ph-user-check', label: 'Setujui Akun Baru', tab: 'akun' },
   { ikon: 'ph-user-plus', label: 'Daftarkan Wali & Santri', tab: 'santri', sub: 'santri-form' },
   { ikon: 'ph-chalkboard-teacher', label: 'Tambah Guru', tab: 'guru', sub: 'guru-form' },
   { ikon: 'ph-chalkboard', label: 'Atur Kelas', tab: 'kelas' },
@@ -658,6 +662,161 @@ function fieldSelect(label, opsi) {
  * atas data seluruh santri pantas dilakukan sadar-sadar, bukan lewat
  * formulir yang bisa terklik di sela pekerjaan lain.
  */
+/* ===================================================== AKUN & PERSETUJUAN */
+/*
+ * 30 Nov 2026 — revisi kebutuhan Umi: setiap orang mendaftar sendiri dan
+ * menunggu persetujuan. Di sini Super Admin melihat antrean pendaftaran dan
+ * seluruh akun, lalu menyetujui, menolak, menangguhkan, menonaktifkan, atau
+ * mengaktifkan kembali. Keputusan dijalankan Edge Function putuskan-akun —
+ * tabel akun tidak bisa ditulis dari peramban.
+ */
+
+const NAMA_JENIS_AKUN = { superadmin: 'Super Admin', guru: 'Guru', santri: 'Santri', wali: 'Wali' };
+const NAMA_STATUS_AKUN = {
+  menunggu: 'Menunggu persetujuan', aktif: 'Aktif', ditolak: 'Ditolak',
+  ditangguhkan: 'Ditangguhkan', nonaktif: 'Nonaktif',
+};
+
+/** Aksi yang tersedia per status — sama dengan _shared/akun.ts di server. */
+const AKSI_PER_STATUS = {
+  menunggu: [['setujui', 'Setujui', 'studio-btn-primary'], ['tolak', 'Tolak', 'studio-btn-text']],
+  aktif: [['tangguhkan', 'Tangguhkan', 'studio-btn-secondary'], ['nonaktifkan', 'Nonaktifkan', 'studio-btn-text']],
+  ditangguhkan: [['aktifkan', 'Aktifkan lagi', 'studio-btn-primary'], ['nonaktifkan', 'Nonaktifkan', 'studio-btn-text']],
+  nonaktif: [['aktifkan', 'Aktifkan lagi', 'studio-btn-secondary']],
+  ditolak: [['aktifkan', 'Setujui', 'studio-btn-secondary']],
+};
+
+const PERLU_ALASAN = new Set(['tolak', 'tangguhkan', 'nonaktifkan']);
+
+function formatTanggalAkun(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (_) {
+    return '';
+  }
+}
+
+function barisAkun(a, idSaya) {
+  const item = buatEl('div', 'studio-list-item');
+  const main = buatEl('div', 'studio-list-item-main');
+  main.appendChild(buatEl('div', 'studio-list-item-judul', a.nama));
+
+  const meta = [
+    NAMA_JENIS_AKUN[a.jenis] || a.jenis,
+    a.jenis === 'santri' && a.catatan_daftar?.jenjang ? `Jenjang ${NAMA_JENJANG[a.catatan_daftar.jenjang] || a.catatan_daftar.jenjang}` : '',
+    a.email || (a.nomor_wa ? `WA ${formatNomorWa(a.nomor_wa)} (belum aktivasi email)` : ''),
+    `Daftar ${formatTanggalAkun(a.dibuat_at)}`,
+  ].filter(Boolean).join(' • ');
+  main.appendChild(buatEl('div', 'studio-list-item-meta', meta));
+
+  const status = buatEl('div', 'studio-list-item-meta', NAMA_STATUS_AKUN[a.status] || a.status);
+  status.style.fontWeight = '700';
+  status.style.color = a.status === 'aktif' ? 'var(--teal-primary)' : a.status === 'menunggu' ? 'var(--emas-tua)' : 'var(--status-bahaya)';
+  main.appendChild(status);
+  if (a.alasan_status && a.status !== 'aktif') {
+    main.appendChild(buatEl('div', 'studio-field-hint', `Alasan: ${a.alasan_status}`));
+  }
+  if (a.status === 'menunggu' && !a.setuju_ketentuan_versi) {
+    main.appendChild(buatEl('div', 'studio-field-hint', 'Belum tercatat menyetujui ketentuan materi.'));
+  }
+  item.appendChild(main);
+
+  const aksiWrap = buatEl('div', 'studio-list-item-aksi');
+  if (a.jenis === 'superadmin' || a.id === idSaya) {
+    aksiWrap.appendChild(buatEl('div', 'studio-field-hint',
+      a.id === idSaya ? 'Akun Anda sendiri.' : 'Super Admin diatur pengembang.'));
+  } else {
+    (AKSI_PER_STATUS[a.status] || []).forEach(([aksi, label, kelas]) => {
+      const tombol = buatEl('button', kelas, label);
+      tombol.type = 'button';
+      tombol.addEventListener('click', () => jalankan(async () => {
+        let alasan = '';
+        if (PERLU_ALASAN.has(aksi)) {
+          alasan = (window.prompt(`Alasan ${label.toLowerCase()} akun ${a.nama}? (ditampilkan ke pemilik akun)`) || '').trim();
+          if (!alasan) return;
+          if (alasan.length < 3) throw new Error('Alasan minimal 3 karakter.');
+        }
+        tombol.disabled = true;
+        try {
+          await putuskanAkun(a.id, aksi, alasan);
+          playTone(620, 'sine', 0.1, 0.06);
+          showToast(`${a.nama}: ${NAMA_STATUS_AKUN[aksiKeStatus(aksi)] || 'diperbarui'}.`);
+          await render();
+        } finally {
+          tombol.disabled = false;
+        }
+      }, 'Gagal memperbarui status akun.'));
+      aksiWrap.appendChild(tombol);
+    });
+  }
+  item.appendChild(aksiWrap);
+  return item;
+}
+
+function aksiKeStatus(aksi) {
+  return { setujui: 'aktif', aktifkan: 'aktif', tolak: 'ditolak', tangguhkan: 'ditangguhkan', nonaktifkan: 'nonaktif' }[aksi];
+}
+
+async function renderAkun(body) {
+  const idSaya = bacaSesi()?.akun?.id;
+  const filter = STATE.filterAkun || 'semua';
+
+  const wrapMuat = pesanMemuat();
+  body.appendChild(wrapMuat);
+  const semua = await daftarAkun(null);
+  body.removeChild(wrapMuat);
+
+  const menunggu = semua.filter((a) => a.status === 'menunggu');
+
+  const rowHeader = buatEl('div', 'studio-row-header');
+  rowHeader.appendChild(buatEl('h3', 'studio-h3', `Menunggu persetujuan (${menunggu.length})`));
+  body.appendChild(rowHeader);
+
+  const ket = buatEl('div', 'studio-field-hint',
+    'Orang yang mendaftar sendiri belum bisa membuka apa pun sampai disetujui. '
+    + 'Guru yang disetujui masuk sebagai guru internal; ubah kategorinya di tab Guru bila perlu.');
+  ket.style.marginBottom = '12px';
+  body.appendChild(ket);
+
+  if (!menunggu.length) {
+    body.appendChild(pesanKosong('Tidak ada pendaftaran yang menunggu.'));
+  } else {
+    const list = buatEl('div', 'studio-list');
+    menunggu.forEach((a) => list.appendChild(barisAkun(a, idSaya)));
+    body.appendChild(list);
+  }
+
+  const rowSemua = buatEl('div', 'studio-row-header');
+  rowSemua.style.marginTop = '28px';
+  rowSemua.appendChild(buatEl('h3', 'studio-h3', 'Semua akun'));
+  body.appendChild(rowSemua);
+
+  const chips = buatEl('div', 'studio-tabs');
+  chips.style.marginBottom = '12px';
+  [['semua', 'Semua'], ['aktif', 'Aktif'], ['ditangguhkan', 'Ditangguhkan'], ['nonaktif', 'Nonaktif'], ['ditolak', 'Ditolak']]
+    .forEach(([kunci, label]) => {
+      const n = kunci === 'semua' ? semua.filter((a) => a.status !== 'menunggu').length : semua.filter((a) => a.status === kunci).length;
+      const btn = buatEl('button', `studio-tab${filter === kunci ? ' studio-tab--active' : ''}`, `${label} (${n})`);
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        STATE.filterAkun = kunci;
+        render();
+      });
+      chips.appendChild(btn);
+    });
+  body.appendChild(chips);
+
+  const tersaring = semua.filter((a) => a.status !== 'menunggu' && (filter === 'semua' || a.status === filter));
+  if (!tersaring.length) {
+    body.appendChild(pesanKosong('Tidak ada akun dengan status ini.'));
+    return;
+  }
+  const listSemua = buatEl('div', 'studio-list');
+  tersaring.forEach((a) => listSemua.appendChild(barisAkun(a, idSaya)));
+  body.appendChild(listSemua);
+}
+
 async function renderGuru(body) {
   if (STATE.subLayar === 'guru-form') {
     renderFormGuru(body);

@@ -12,6 +12,9 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
+  /* Formulir Daftar lebih tinggi dari layar HP — gerbangnya harus bisa
+     digulir, dan kartunya tetap di tengah kalau muat (margin auto). */
+  overflow-y: auto;
   background: linear-gradient(160deg, var(--teal-dark) 0%, var(--permukaan-gelap-2) 55%, var(--teal-primary) 130%);
 }
 
@@ -27,6 +30,7 @@ body.auth-gate-open {
   box-shadow: var(--shadow-lg);
   padding: 28px 26px 26px;
   box-sizing: border-box;
+  margin: auto;
 }
 
 .auth-brand {
@@ -258,6 +262,142 @@ body.auth-gate-open {
 .auth-profil-jenjang {
   font-size: 11.5px;
   color: var(--text-muted);
+}
+
+/* ------------------------------------------------ AKUN INDIVIDUAL (30 Nov 2026) */
+
+/* Password: ruang untuk tombol "lihat", tanpa jarak huruf ala PIN. */
+.auth-input-sandi {
+  padding-right: 46px;
+}
+
+select.auth-input {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.auth-hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.auth-btn-secondary {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font-family);
+  color: var(--teal-primary);
+  background: transparent;
+  border: 1.5px solid var(--teal-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.auth-btn-secondary:hover {
+  background: var(--teal-light);
+}
+
+.auth-tautan {
+  align-self: center;
+  margin-top: 10px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teal-primary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.auth-tautan:hover {
+  text-decoration: underline;
+}
+
+.auth-pemisah {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.auth-pemisah::before,
+.auth-pemisah::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.auth-info {
+  margin-top: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-main);
+  background: var(--teal-light);
+  border-radius: var(--radius-sm);
+}
+
+.auth-ketentuan {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--text-body);
+}
+
+.auth-ketentuan summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--teal-primary);
+}
+
+.auth-ketentuan-isi {
+  margin-top: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  line-height: 1.55;
+  white-space: pre-line;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.auth-cek {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.auth-cek input {
+  margin-top: 3px;
+  accent-color: var(--teal-primary);
+}
+
+.auth-status-ikon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: var(--teal-primary);
+  background: var(--teal-light);
+  border-radius: var(--radius-full);
 }
 
 @media (max-width: 480px) {

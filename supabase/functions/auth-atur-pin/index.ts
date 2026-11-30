@@ -152,6 +152,11 @@ Deno.serve(async (req) => {
       return balasJson(hCors, { ok: false, error: 'PIN baru harus berbeda dari PIN lama.' }, 400);
     }
 
+    // Akun santri (30 Nov 2026) tidak pernah punya PIN — ia masuk dengan
+    // email + password dan menggantinya lewat Supabase Auth.
+    if (sesi.akunJenis !== 'wali' && sesi.akunJenis !== 'staff') {
+      return balasJson(hCors, { ok: false, error: 'Akun ini memakai password, bukan PIN.' }, 400);
+    }
     const jenis = sesi.akunJenis as JenisAkun;
     const { nama, kolomId } = TABEL[jenis];
 

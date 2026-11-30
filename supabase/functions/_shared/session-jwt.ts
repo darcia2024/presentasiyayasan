@@ -20,7 +20,8 @@ const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 hari
 
 export interface SessionClaims {
   akunId: string;
-  akunJenis: 'wali' | 'staff';
+  /** 'santri' hanya datang dari sesi Supabase Auth (akun santri sendiri, 30 Nov 2026). */
+  akunJenis: 'wali' | 'staff' | 'santri';
   staffPeran?: 'pengajar' | 'pengurus' | 'superadmin';
 }
 
@@ -76,6 +77,12 @@ export async function terbitkanSessionJwt(
 export async function verifikasiSessionJwt(token: string): Promise<SessionClaims & { akunId: string }> {
   const key = await getSigningKey();
   const payload = await verify(token, key);
+
+  // Token Supabase Auth selalu membawa session_id. Kalau proyek masih memakai
+  // JWT secret lama, tanda tangannya juga lolos verify() di atas — tapi token
+  // seperti itu harus lewat jalur Supabase Auth (yang memeriksa status akun),
+  // bukan diperlakukan sebagai sesi PIN lama.
+  if (payload.session_id) throw new Error('bukan sesi PIN');
 
   return {
     akunId: String(payload.sub),

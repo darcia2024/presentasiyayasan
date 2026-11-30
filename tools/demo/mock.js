@@ -140,6 +140,26 @@
     { id: 'c3', santri_id: 's3', judul: 'Bahasa Arab Dasar', level: 1, nomor_seri: 'PRS-SD-20260915-0002', kode_verifikasi: 'PRS9B3L6X', diterbitkan_at: TS(-41), pdf_url: null, santri: { nama: 'Ahmad Rizky', jenjang: 'sd' } },
   ];
 
+  // Akun individual (30 Nov 2026): akun lama + beberapa pendaftaran baru
+  // yang menunggu persetujuan, supaya tab "Akun & Persetujuan" ada isinya.
+  var akun = staff.map(function (s, i) {
+    return {
+      id: s.id, jenis: s.peran === 'superadmin' ? 'superadmin' : 'guru', nama: s.nama, nomor_wa: s.nomor_wa,
+      email: i < 3 ? s.nama.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '') + '@contoh.id' : null,
+      status: 'aktif', alasan_status: null, setuju_ketentuan_versi: i < 3 ? 1 : null, catatan_daftar: {}, dibuat_at: TS(-60 + i),
+    };
+  }).concat(wali.map(function (w, i) {
+    return {
+      id: w.id, jenis: 'wali', nama: w.nama, nomor_wa: w.nomor_wa, email: null, status: 'aktif', alasan_status: null,
+      setuju_ketentuan_versi: null, catatan_daftar: {}, dibuat_at: TS(-50 + i),
+    };
+  })).concat([
+    { id: 'a-baru1', jenis: 'guru', nama: 'Ustazah Maryam Husna', email: 'maryam.husna@contoh.id', nomor_wa: null, status: 'menunggu', alasan_status: null, setuju_ketentuan_versi: 1, catatan_daftar: {}, dibuat_at: TS(-1, 5) },
+    { id: 'a-baru2', jenis: 'santri', nama: 'Rafa Alfarizi', email: 'rafa.alfarizi@contoh.id', nomor_wa: null, status: 'menunggu', alasan_status: null, setuju_ketentuan_versi: 1, catatan_daftar: { jenjang: 'sd' }, dibuat_at: TS(0, 2) },
+    { id: 'a-baru3', jenis: 'wali', nama: 'Ibu Nur Aisyah', email: 'nur.aisyah@contoh.id', nomor_wa: null, status: 'menunggu', alasan_status: null, setuju_ketentuan_versi: 1, catatan_daftar: {}, dibuat_at: TS(0, 4) },
+    { id: 'a-lama1', jenis: 'guru', nama: 'Ustaz Ridwan', email: 'ridwan@contoh.id', nomor_wa: null, status: 'ditangguhkan', alasan_status: 'Membagikan materi ke grup luar kelas.', setuju_ketentuan_versi: 1, catatan_daftar: {}, dibuat_at: TS(-30) },
+  ]);
+
   var SESI = {
     admin: { id: 'st-umi', nama: 'Umi Elly', akun_jenis: 'staff', staff_peran: 'superadmin' },
     guru: { id: 'st-nadia', nama: 'Ustazah Nadia', akun_jenis: 'staff', staff_peran: 'pengajar' },
@@ -173,6 +193,9 @@
     wali: wali, modul: modul, pelajaran: pelajaran, mufrodat: mufrodat, infaq: infaq, sertifikat: sertifikat, dokumen: [],
     pertemuan: pertemuan.filter(function (p) { return idKelas[p.kelas_id]; }),
     absensi: absensi, pelajaran_ppt_embed: [], xp_log: [], progres_santri: [], santri_lencana: [],
+    // RLS tiruan akun: Super Admin melihat semua, selain itu hanya dirinya.
+    akun: peran === 'admin' ? akun : akun.filter(function (a) { return a.id === SESI[peran].id; }),
+    ketentuan_versi: [{ versi: 1, judul: 'Ketentuan Penggunaan Materi PERISA Azhariyah', isi: 'Materi hanya untuk akun yang diizinkan.' }],
   };
 
   var cocok = function (nilai, ekspr) {

@@ -44,6 +44,53 @@ verify_jwt = false
 [functions.kirim-ringkasan-mingguan]
 verify_jwt = false
 
+# Akun lama membuktikan diri dengan WA + PIN lalu memilih email + password —
+# sama seperti auth-login-pin, dipanggil sebelum ada sesi apa pun.
+# Gerbangnya: _shared/cek-pin-lama.ts (aturan & kunci yang sama).
+[functions.aktivasi-akun-lama]
+verify_jwt = false
+
+# ---------------------------------------------------------------------------
+# AKUN INDIVIDUAL (30 Nov 2026). Sesi sekarang datang dari Supabase Auth,
+# yang bisa ditandatangani kunci asimetris proyek — bukan JWT secret lama
+# yang dipahami gerbang verify_jwt bawaan. Karena itu semua fungsi bersesi
+# di bawah mematikan gerbang bawaan dan memverifikasi sesinya SENDIRI lewat
+# _shared/sesi.ts (getUser ke server Auth + status dari tabel akun), yang
+# memang sudah mereka lakukan di baris pertama sebelum logika apa pun.
+[functions.putuskan-akun]
+verify_jwt = false
+
+[functions.kuis-soal]
+verify_jwt = false
+
+[functions.submit-jawaban]
+verify_jwt = false
+
+[functions.video-signed-url]
+verify_jwt = false
+
+[functions.ppt-signed-url]
+verify_jwt = false
+
+[functions.terbitkan-sertifikat]
+verify_jwt = false
+
+[functions.daftarkan-wali-santri]
+verify_jwt = false
+
+[functions.daftarkan-santri-kelas]
+verify_jwt = false
+
+[functions.atur-kategori-guru]
+verify_jwt = false
+
+[functions.daftarkan-guru]
+verify_jwt = false
+
+[functions.auth-atur-pin]
+verify_jwt = false
+
+# (Catatan sebelum 30 Nov 2026:)
 # Sisanya (kuis-soal, submit-jawaban, video-signed-url, terbitkan-sertifikat,
 # daftarkan-wali-santri, daftarkan-santri-kelas, atur-kategori-guru,
 # auth-atur-pin) memakai verify_jwt baku = true, LALU memverifikasi ulang
