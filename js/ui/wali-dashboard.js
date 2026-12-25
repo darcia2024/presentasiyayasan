@@ -33,7 +33,7 @@ import { fiturTerkunci } from './fase.js';
 
 const ID_KONTAINER = 'waliDashboardContainer';
 const NAMA_JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
-const WARNA_AVATAR = ['var(--teal-primary)', '#8B7FD1', '#D18B7F', '#7FA8D1', '#B58BD1'];
+const WARNA_AVATAR = ['var(--teal-primary)', '#6A5CB8', '#A85948', '#3F6F9E', '#8A5AAB'];
 const SERTIFIKAT_BARU_HARI = 30;
 
 let giliranTerakhir = 0;

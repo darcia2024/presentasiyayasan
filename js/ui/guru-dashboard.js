@@ -463,7 +463,7 @@ function bagianAksesMateri(katalog) {
       }, 'Gagal mengirim permintaan.'));
     }
     const meta = elemen('div', { kelas: 'studio-list-item-meta', teks: `${NAMA_JENJANG[m.jenjang] || m.jenjang} • Tahap ${m.tahap} • ${status}` });
-    if (m.punya_akses) meta.style.color = 'var(--aksen)';
+    if (m.punya_akses) meta.style.color = 'var(--aksen-hover)';
     daftar.appendChild(elemen('div', { kelas: 'studio-list-item' }, [
       elemen('div', { kelas: 'studio-list-item-main' }, [
         elemen('div', { kelas: 'studio-list-item-judul', teks: `${m.kode} — ${m.judul}` }),
@@ -667,7 +667,9 @@ function renderLembar(wadah) {
   form.appendChild(barisCakupan);
 
   const barisEval = buatEl('div', 'studio-field');
-  barisEval.appendChild(buatEl('label', 'studio-label', 'Evaluasi hari ini'));
+  const labelEval = buatEl('label', 'studio-label', 'Evaluasi hari ini');
+  labelEval.htmlFor = 'guruEvaluasi';
+  barisEval.appendChild(labelEval);
   const evaluasi = document.createElement('textarea');
   evaluasi.className = 'studio-input';
   evaluasi.id = 'guruEvaluasi';

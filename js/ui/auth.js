@@ -665,7 +665,7 @@ function terapkanVisibilitasDemo() {
         <div class="dropdown-mini-avatar">${escapeHtml(s.inisial)}</div>
         <div>
           <div style="font-size: 12px; font-weight: 700;">${escapeHtml(s.nama)}</div>
-          <div style="font-size: 10px; color: var(--text-muted);">Santri Jenjang ${escapeHtml(NAMA_JENJANG[s.jenjang] || String(s.jenjang).toUpperCase())}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">Santri Jenjang ${escapeHtml(NAMA_JENJANG[s.jenjang] || String(s.jenjang).toUpperCase())}</div>
         </div>
       </div>
       <i class="ph ph-check" style="font-size: 14px; color: var(--teal-primary); display: ${s.id === sesi.santriAktifId ? 'block' : 'none'};"></i>

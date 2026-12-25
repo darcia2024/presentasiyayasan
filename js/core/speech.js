@@ -115,23 +115,20 @@ export function putarMufrodat({ arab, latin, audioUrl, elementId }) {
   });
 }
 
-/** Playlist peraga dipakai hanya kalau belum ada mufrodat sungguhan termuat. */
-const PLAYLIST_PERAGA = [
-  { arab: 'المَكْتَبَةُ', latin: 'Al-Maktabatu (Perpustakaan)', elementId: 'wordCard-1' },
-  { arab: 'الكِتَابُ', latin: 'Al-Kitabu (Buku Pelajaran)', elementId: 'wordCard-2' },
-  { arab: 'القَلَمُ', latin: 'Al-Qalamu (Pena Tulis)', elementId: 'wordCard-3' },
-  { arab: 'الفَصْلُ', latin: 'Al-Fashlu (Ruang Kelas)', elementId: 'wordCard-4' },
-];
-
-let playlistAktif = PLAYLIST_PERAGA;
+/** Mufrodat yang sedang tampil. Kosong kalau pelajarannya belum punya mufrodat. */
+let playlistAktif = [];
 
 /** Dipanggil js/ui/mufrodat-cards.js setiap kali kartu mufrodat digambar ulang. */
 export function setPlaylistAktif(daftar) {
-  playlistAktif = daftar && daftar.length ? daftar : PLAYLIST_PERAGA;
+  playlistAktif = daftar || [];
 }
 
 /** Putar seluruh mufrodat yang sedang tampil, berurutan, menunggu tiap kata selesai. */
 export async function playAllMufrodatSequence() {
+  if (!playlistAktif.length) {
+    showToast('Pelajaran ini belum punya mufrodat.');
+    return;
+  }
   for (const item of playlistAktif) {
     await putarMufrodat(item);
   }

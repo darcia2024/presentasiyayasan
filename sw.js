@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-9c8b52e0';
+const SW_VERSION   = 'perisa-v1.1.0-41eb7f49';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -21,13 +21,13 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/tokens.css?v=b4377e2e',
-  '/prototype.css?v=6a6e5788',
-  '/prototype-mobile.css?v=aedb7a1a',
-  '/tema.css?v=89c9cab0',
+  '/prototype.css?v=1b95139a',
+  '/prototype-mobile.css?v=cd0ddb64',
+  '/tema.css?v=339d0abc',
   '/vendor/fonts/inter-latin.woff2',
-  '/prototype-mobile.js?v=6c2e03fa',
-  '/js/aksi-klik.js?v=c3dbd164',
-  '/js/app.js?v=c722eb51',
+  '/prototype-mobile.js?v=000617f3',
+  '/js/aksi-klik.js?v=a37c5f87',
+  '/js/app.js?v=db31f6db',
   '/js/core/feedback.js',
   '/js/core/speech.js',
   '/js/ui/syllabus.js',
@@ -46,13 +46,13 @@ const SHELL_ASSETS = [
   '/js/config.js',
   '/js/core/supabase-client.js',
   '/js/ui/auth.js',
-  '/js/ui/auth.css?v=234f5ebb',
+  '/js/ui/auth.css?v=f0114334',
   '/vendor/supabase/supabase-js.2.114.0.min.js',
   '/js/core/curriculum-client.js',
   '/js/core/csv.js',
   '/js/core/content-loader.js',
   '/js/ui/studio.js',
-  '/js/ui/studio.css?v=8d93f90d',
+  '/js/ui/studio.css?v=7189eb3d',
   '/js/ui/mufrodat-cards.js',
   '/js/core/video-client.js',
   '/js/ui/video-player.js',

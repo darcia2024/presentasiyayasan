@@ -21,6 +21,17 @@ import { ambilUrlPpt } from '../core/curriculum-client.js';
 import { bukaPemutarPpt } from './ppt-player.js';
 import { catatBukaMateri } from '../core/log-akses.js';
 
+/** Elemen bukan-<button> yang bisa diklik: beri fokus Tab dan Enter/Spasi. */
+function jadikanTombol(el) {
+  el.setAttribute('role', 'button');
+  el.tabIndex = 0;
+  el.addEventListener('keydown', (e) => {
+    if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    el.click();
+  });
+}
+
 /** Ikon dan perilaku klik untuk tiap status pelajaran. */
 const LESSON_STATUS = {
   siap: {
@@ -32,7 +43,7 @@ const LESSON_STATUS = {
   },
   evaluasi: {
     icon: 'ph-check-circle',
-    onClick: (lesson) => showToast(`Membuka: ${lesson.name}`)
+    onClick: (lesson, row) => pilihBaris(lesson, row)
   },
   terkunci: {
     icon: 'ph-lock',
@@ -74,6 +85,7 @@ function buildLessonRow(lesson) {
   label.textContent = lesson.name;
 
   left.append(icon, label);
+  jadikanTombol(left);
 
   const time = document.createElement('span');
   time.className = 'lesson-time';
@@ -190,6 +202,8 @@ function buildSection(section) {
 
   head.append(headLeft, headRight);
   head.addEventListener('click', () => toggleAccordion(head));
+  jadikanTombol(head);
+  head.setAttribute('aria-expanded', String(!!section.open));
 
   const list = document.createElement('div');
   list.className = 'lesson-sub-list';
@@ -248,6 +262,7 @@ function buildNavModulItem(section, index) {
 
   a.append(num, label);
   a.addEventListener('click', () => bukaModul(index));
+  jadikanTombol(a);
 
   li.appendChild(a);
   return li;
@@ -321,6 +336,7 @@ export function toggleAccordion(headEl) {
   const isOpen = list.style.display !== 'none';
   list.style.display = isOpen ? 'none' : 'block';
   headEl.classList.toggle('is-open', !isOpen);
+  headEl.setAttribute('aria-expanded', String(!isOpen));
 
   if (caret) {
     caret.classList.remove('ph-caret-up', 'ph-caret-down');

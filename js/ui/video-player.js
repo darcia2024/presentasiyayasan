@@ -21,7 +21,7 @@ function elemenPeraga() {
     box: document.querySelector('.ref-video-player-box'),
     judul: document.getElementById('currentVideoArabic'),
     subjudul: document.getElementById('currentVideoSubtitle'),
-    tombolPlay: document.querySelector('.center-glass-play'),
+    status: document.getElementById('videoStatus'),
   };
 }
 
@@ -34,12 +34,12 @@ function elemenPeraga() {
  * @returns {Promise<boolean>} true kalau video sungguhan berhasil tampil.
  */
 export async function tampilkanVideoPelajaran(pelajaranId) {
-  const { box, judul, subjudul, tombolPlay } = elemenPeraga();
+  const { box, judul, subjudul, status } = elemenPeraga();
   if (!box) return false;
 
   const hasil = await mintaUrlVideo(pelajaranId);
   if (!hasil) {
-    sembunyikanVideoPelajaran();
+    sembunyikanVideoPelajaran('Videonya belum bisa dibuka. Pilih lagi babnya untuk mencoba ulang.');
     return false;
   }
 
@@ -59,10 +59,10 @@ export async function tampilkanVideoPelajaran(pelajaranId) {
   video.src = hasil.url;
   video.style.display = 'block';
 
-  // Sembunyikan dekorasi peraga (judul, tombol play tengah).
+  // Sembunyikan judul & keterangan di belakang video.
   if (judul) judul.style.display = 'none';
   if (subjudul) subjudul.style.display = 'none';
-  if (tombolPlay) tombolPlay.style.display = 'none';
+  if (status) status.hidden = true;
 
   // Video berhenti otomatis begitu URL bertanda tangan kedaluwarsa —
   // daripada terus memutar berkas yang "seharusnya" sudah tidak bisa
@@ -76,9 +76,12 @@ export async function tampilkanVideoPelajaran(pelajaranId) {
   return true;
 }
 
-/** Kembalikan kotak video ke tampilan peraga (dipanggil saat berganti peran/pelajaran). */
-export function sembunyikanVideoPelajaran() {
-  const { judul, subjudul, tombolPlay } = elemenPeraga();
+/**
+ * Kembalikan kotak ke judul pelajaran (dipanggil saat berganti peran/pelajaran).
+ * @param {string} [pesan] keterangan di bawah judul, mis. "Bab ini belum punya video."
+ */
+export function sembunyikanVideoPelajaran(pesan = '') {
+  const { judul, subjudul, status } = elemenPeraga();
   const video = document.getElementById(ID_VIDEO);
   if (video) {
     video.pause();
@@ -87,5 +90,8 @@ export function sembunyikanVideoPelajaran() {
   }
   if (judul) judul.style.display = '';
   if (subjudul) subjudul.style.display = '';
-  if (tombolPlay) tombolPlay.style.display = '';
+  if (status) {
+    status.textContent = pesan;
+    status.hidden = !pesan;
+  }
 }

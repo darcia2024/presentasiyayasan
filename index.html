@@ -60,16 +60,16 @@
        dimuat sebelum semua CSS lain — lihat tools/token-warna.js. -->
   <link rel="stylesheet" href="tokens.css?v=b4377e2e">
   <!-- Core App Stylesheet -->
-  <link rel="stylesheet" href="prototype.css?v=6a6e5788">
+  <link rel="stylesheet" href="prototype.css?v=1b95139a">
   <!-- Fase 1: Gerbang Login -->
-  <link rel="stylesheet" href="js/ui/auth.css?v=234f5ebb">
+  <link rel="stylesheet" href="js/ui/auth.css?v=f0114334">
   <!-- Fase 2: Studio Kurikulum -->
-  <link rel="stylesheet" href="js/ui/studio.css?v=8d93f90d">
+  <link rel="stylesheet" href="js/ui/studio.css?v=7189eb3d">
   <!-- Native Mobile / PWA Layer -->
-  <link rel="stylesheet" href="prototype-mobile.css?v=aedb7a1a">
+  <link rel="stylesheet" href="prototype-mobile.css?v=cd0ddb64">
   <!-- Tema /pitch (Fase 2-3 desain ulang): HARUS terakhir. Hanya menimpa rupa
        — latar, garis, sudut, huruf — bukan tata letak. -->
-  <link rel="stylesheet" href="tema.css?v=89c9cab0">
+  <link rel="stylesheet" href="tema.css?v=339d0abc">
 </head>
 <body class="tanpa-bar-demo">
 
@@ -242,7 +242,7 @@
         <div class="auth-profil-list" id="authProfilList"></div>
       </div>
 
-      <p style="font-size: 10.5px; color: var(--text-muted); text-align: center; margin-top: 18px;">
+      <p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 18px;">
         Dengan masuk, Anda menyetujui <a href="kebijakan-privasi.html" target="_blank" rel="noopener" style="color: var(--teal-primary);">Kebijakan Privasi PERISA</a>.
       </p>
     </div>
@@ -522,7 +522,7 @@
             <div class="user-avatar-small" id="sidebarUserAvatar">—</div>
             <div>
               <div class="user-name-small" id="sidebarUserName">Memuat…</div>
-              <div style="font-size: 10px; color: var(--text-muted);" id="sidebarUserSub"></div>
+              <div style="font-size: 11px; color: var(--text-muted);" id="sidebarUserSub"></div>
             </div>
           </div>
           <i class="ph ph-caret-down" id="sidebarUserCaret" style="color: var(--text-muted); font-size: 13px;"></i>
@@ -534,8 +534,8 @@
             <div class="dropdown-avatar-large" id="dropdownAvatarLarge">—</div>
             <div>
               <strong style="font-size: 13px; color: var(--teal-dark);" id="dropdownUserName">Memuat…</strong>
-              <div style="font-size: 10.5px; color: var(--teal-primary); font-weight: 600;" id="dropdownUserStatus"></div>
-              <div style="font-size: 9.5px; color: var(--text-muted);" id="dropdownUserNisn"></div>
+              <div style="font-size: 11px; color: var(--teal-primary); font-weight: 600;" id="dropdownUserStatus"></div>
+              <div style="font-size: 11px; color: var(--text-muted);" id="dropdownUserNisn"></div>
             </div>
           </div>
 
@@ -546,7 +546,7 @@
                Yayasan) yang terlihat oleh setiap wali — nama anak orang
                lain di dalam akun sendiri. -->
           <div id="dropdownPerspektifWrap" style="display: none;">
-            <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">
               Pilih Profil Santri:
             </div>
             <div class="dropdown-account-list" id="dropdownAccountList"></div>
@@ -557,10 +557,6 @@
             <button class="dropdown-action-btn khusus-santri" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.openCertificate();">
               <i class="ph ph-certificate" style="color: var(--gold-dark);"></i>
               <span>Lihat Piagam Kelulusan Santri</span>
-            </button>
-            <button class="dropdown-action-btn khusus-santri" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.belumTersedia('Status infaq', event);">
-              <i class="ph ph-shield-check" style="color: var(--teal-primary);"></i>
-              <span>Status Infaq & Verifikasi</span>
             </button>
             <button class="dropdown-action-btn" data-onclick="PrototypeApp.toggleProfileDropdown(); PrototypeApp.bukaGantiPin();">
               <i class="ph ph-key" style="color: var(--teal-primary);"></i>
@@ -731,14 +727,6 @@
           <span class="active" id="breadcrumbActiveTitle">Beranda Informasi Pembelajaran</span>
         </div>
 
-        <div class="top-header-right-actions">
-          <button class="icon-circle-btn" title="Simpan Arsip" data-onclick="PrototypeApp.belumTersedia('Simpan ke arsip', event)" aria-label="Simpan ke arsip">
-            <i class="ph ph-bookmark-simple"></i>
-          </button>
-          <button class="icon-circle-btn" title="Pemberitahuan" data-onclick="PrototypeApp.belumTersedia('Pemberitahuan', event)" aria-label="Pemberitahuan">
-            <i class="ph ph-bell"></i>
-          </button>
-        </div>
       </header>
 
       <!-- ======================================================
@@ -923,9 +911,7 @@
                 <div style="font-size: 24px; font-weight: 700; font-family: 'Amiri', 'Traditional Arabic', Arial; margin-bottom: 4px;" id="currentVideoArabic"></div>
                 <div style="font-size: 12px; color: #A7F3EC; margin-bottom: 16px;" id="currentVideoSubtitle">Memuat pelajaran…</div>
 
-                <button class="center-glass-play" type="button" aria-label="Putar video" data-onclick="PrototypeApp.togglePlayVideo()">
-                  <i class="ph ph-play" id="playIcon"></i>
-                </button>
+                <div class="video-status" id="videoStatus" hidden></div>
 
               </div>
             </div>
@@ -945,8 +931,6 @@
               <button class="sub-tab-btn active" data-subtab="ringkasan" data-onclick="PrototypeApp.switchSubTab('ringkasan')">Ringkasan Materi</button>
               <button class="sub-tab-btn" data-subtab="audio" data-onclick="PrototypeApp.switchSubTab('audio')">Pelafalan Mufrodat</button>
               <button class="sub-tab-btn" data-terkunci="evaluasi-digital" data-subtab="kuis" data-onclick="PrototypeApp.switchSubTab('kuis')">Evaluasi Pemahaman</button>
-              <button class="sub-tab-btn" data-subtab="pengumuman" data-onclick="PrototypeApp.switchSubTab('pengumuman')">Pemberitahuan Yayasan</button>
-              <button class="sub-tab-btn" data-subtab="ulasan" data-onclick="PrototypeApp.switchSubTab('ulasan')">Catatan & Ulasan</button>
             </div>
 
             <!-- SUB-TAB CONTENT CONTAINER -->
@@ -1006,29 +990,6 @@
                      jawabannya sudah diverifikasi — dihapus 12 Sep 2026. -->
                 <div id="kuisContainer" style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px;">
                   <div style="text-align: center; padding: 18px 8px; font-size: 12.5px; color: var(--text-muted);">Menyiapkan soal…</div>
-                </div>
-              </div>
-
-              <!-- 4. TAB PEMBERITAHUAN -->
-              <div id="subtab-pengumuman" class="subtab-pane" style="display: none;">
-                <!-- Pengumuman peraga ("Kajian dan Bimbingan Bahasa Arab
-                     Bersama Umi Elly", 28 Agustus 2026, Ahad 16.00 WIB)
-                     dihapus 12 Sep 2026: tidak ada tabel pengumuman, jadi
-                     jadwal itu murni karangan yang mengatasnamakan Umi Elly. -->
-                <div class="pane-kosong">
-                  <div class="kosong-judul">Belum ada pemberitahuan.</div>
-                  <div class="kosong-sub">Pengumuman resmi yayasan akan muncul di sini.</div>
-                </div>
-              </div>
-
-              <!-- 5. TAB ULASAN -->
-              <div id="subtab-ulasan" class="subtab-pane" style="display: none;">
-                <!-- Testimoni peraga ("Ibu Rina, Wali Santri Ahmad Fauzan")
-                     dihapus 12 Sep 2026 — ulasan karangan dari wali yang
-                     tidak ada, ditandai "Terverifikasi". -->
-                <div class="pane-kosong">
-                  <div class="kosong-judul">Belum ada catatan atau ulasan.</div>
-                  <div class="kosong-sub">Catatan pengajar untuk modul ini akan muncul di sini.</div>
                 </div>
               </div>
 
@@ -1233,11 +1194,10 @@
           <i class="ph ph-file-pdf" style="font-size: 22px; color: var(--teal-primary);"></i>
           <div>
             <strong style="font-size: 13.5px; color: var(--teal-dark);" id="readerHeaderDocTitle">Dokumen Silabus & Ringkasan Resmi</strong>
-            <div style="font-size: 10.5px; color: var(--text-muted);" id="readerHeaderDocSub">Format: PDF • Yayasan Peradaban Islam Azhariyah</div>
+            <div style="font-size: 11px; color: var(--text-muted);" id="readerHeaderDocSub">Format: PDF • Yayasan Peradaban Islam Azhariyah</div>
           </div>
         </div>
         <div class="pdf-topbar-actions">
-          <button class="icon-circle-btn" data-onclick="PrototypeApp.belumTersedia('Perbesar dokumen', event)" aria-label="Perbesar tampilan dokumen"><i class="ph ph-magnifying-glass-plus"></i></button>
           <button class="icon-circle-btn close-btn" data-onclick="PrototypeApp.closeDocReader()" aria-label="Tutup pembaca dokumen"><i class="ph ph-x"></i></button>
         </div>
       </div>
@@ -1296,13 +1256,13 @@
         </div>
 
         <div style="display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--border-color); padding-top: 14px;">
-          <div style="font-size: 10px; color: var(--text-muted); text-align: left;" id="certMeta"></div>
+          <div style="font-size: 11px; color: var(--text-muted); text-align: left;" id="certMeta"></div>
           <a href="#" id="certQrLink" target="_blank" rel="noopener" style="color: var(--teal-dark); text-decoration: none;" title="Buka halaman verifikasi">
             <i class="ph ph-qr-code" style="font-size: 38px;"></i>
           </a>
-          <div style="font-size: 10px; text-align: right; color: var(--teal-dark);">
+          <div style="font-size: 11px; text-align: right; color: var(--teal-dark);">
             <strong>Umi Elly</strong><br>
-            <span style="font-size: 9px; color: var(--text-muted);">Pengasuh Yayasan</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Pengasuh Yayasan</span>
           </div>
         </div>
         <p id="certPeragaNote" style="display: none;"></p>
@@ -1363,12 +1323,12 @@
 
   <!-- Pengikat data-onclick (pengganti onclick sebaris, supaya CSP tidak
        butuh 'unsafe-inline'). Harus sebelum modul aplikasi. -->
-  <script defer src="js/aksi-klik.js?v=c3dbd164"></script>
+  <script defer src="js/aksi-klik.js?v=a37c5f87"></script>
 
   <!-- Modul ES otomatis ditunda (defer), jadi selesai dieksekusi sebelum
        DOMContentLoaded — tepat saat prototype-mobile.js membungkus ulang
        metode PrototypeApp. Urutan kedua baris ini jangan ditukar. -->
-  <script type="module" src="js/app.js?v=c722eb51"></script>
-  <script defer src="prototype-mobile.js?v=6c2e03fa"></script>
+  <script type="module" src="js/app.js?v=db31f6db"></script>
+  <script defer src="prototype-mobile.js?v=000617f3"></script>
 </body>
 </html>

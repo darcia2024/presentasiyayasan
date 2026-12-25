@@ -286,8 +286,8 @@
     // dan fungsinya dihapus 12 Sep 2026. Sekarang mengarah ke perpustakaan
     // sungguhan, tempat dokumen terbit berada.
     silabus:  { icon: 'ph-book-open',    label: 'Perpustakaan',   act: "PrototypeApp.switchMainView('modul-pdf')" },
-    evaluasi: { icon: 'ph-check-circle', label: 'Latihan Evaluasi', act: "PrototypeApp.switchSubTab('kuis')", kunci: 'evaluasi-digital' },
-    mufrodat: { icon: 'ph-speaker-high', label: 'Pelafalan Mufrodat', act: "PrototypeApp.switchSubTab('audio')" },
+    evaluasi: { icon: 'ph-check-circle', label: 'Latihan Evaluasi', act: "PrototypeApp.bukaSubTab('kuis')", kunci: 'evaluasi-digital' },
+    mufrodat: { icon: 'ph-speaker-high', label: 'Pelafalan Mufrodat', act: "PrototypeApp.bukaSubTab('audio')" },
     piagam:   { icon: 'ph-certificate',  label: 'Piagam Sanad',   act: 'PrototypeApp.openCertificate()', gold: true },
     arsip:    { icon: 'ph-files',        label: 'Semua Dokumen',  act: "PrototypeApp.switchMainView('modul-pdf')" },
     sinkron:  { icon: 'ph-arrows-clockwise', label: 'Segarkan Data', act: 'PerisaMobile.refresh()' },
@@ -466,6 +466,12 @@
       paintLargeTitle(currentView);
     }
   }
+
+  // Bab dari modul lain dipilih: judul besar ikut berganti sesudah
+  // js/ui/jenjang.js menulis judul modulnya.
+  document.addEventListener('perisa:pilih-pelajaran', function () {
+    setTimeout(function () { if (currentView === 'kurikulum') paintLargeTitle('kurikulum'); }, 0);
+  });
 
   var lastScrollY = 0;
   var scrollTicking = false;
@@ -990,7 +996,7 @@
     };
 
     /* --- Umpan balik haptik untuk aksi lain --------------------------- */
-    ['speakArabic', 'togglePlayVideo', 'claimGameXp', 'toggleAccordion',
+    ['speakArabic', 'claimGameXp', 'toggleAccordion',
      'filterPdfLibrary'].forEach(function (fn) {
       var base = PrototypeApp[fn];
       if (typeof base !== 'function') return;

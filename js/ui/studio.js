@@ -99,6 +99,12 @@ function ikonKotak(namaIkon, kelas) {
   return wrap;
 }
 
+function labelUntuk(id, teks) {
+  const el = buatEl('label', 'studio-label', teks);
+  el.htmlFor = id;
+  return el;
+}
+
 function buatEl(tag, kelas, teks) {
   const el = document.createElement(tag);
   if (kelas) el.className = kelas;
@@ -376,7 +382,7 @@ function renderFormModul(body) {
   form.appendChild(labelInput('Judul Modul', 'studioModulJudul', f.judul, 'contoh: Mufrodat Peralatan Belajar'));
 
   const groupTahap = buatEl('div', 'studio-field');
-  groupTahap.appendChild(buatEl('label', 'studio-label', 'Tahap Belajar'));
+  groupTahap.appendChild(labelUntuk('studioModulTahap', 'Tahap Belajar'));
   const selTahap = document.createElement('select');
   selTahap.id = 'studioModulTahap';
   selTahap.className = 'studio-input';
@@ -548,7 +554,7 @@ function renderFormPelajaran(body) {
   form.appendChild(labelInput('Urutan', 'studioPelajaranUrutan', f.urutan ?? 0, '', 'number'));
 
   const groupTipe = buatEl('div', 'studio-field');
-  groupTipe.appendChild(buatEl('label', 'studio-label', 'Tipe'));
+  groupTipe.appendChild(labelUntuk('studioPelajaranTipe', 'Tipe'));
   const selTipe = document.createElement('select');
   selTipe.id = 'studioPelajaranTipe';
   selTipe.className = 'studio-input';
@@ -1504,7 +1510,7 @@ function renderFormDokumen(body) {
 
 function labelInput(label, id, nilai, placeholder, tipe = 'text') {
   const wrap = buatEl('div', 'studio-field');
-  wrap.appendChild(buatEl('label', 'studio-label', label));
+  wrap.appendChild(labelUntuk(id, label));
   const input = document.createElement('input');
   input.type = tipe;
   input.id = id;

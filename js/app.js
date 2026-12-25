@@ -23,7 +23,7 @@ import { speakArabic, playAllMufrodatSequence } from './core/speech.js';
 import { toggleAccordion, bukaModul, tampilkanSilabusKosong } from './ui/syllabus.js';
 import { muatKontenJenjang } from './ui/jenjang.js';
 import { switchMainView, updateBottomNav, ruteBerlaku, bukaPanel, bukaStudioDi } from './ui/router.js';
-import { togglePlayVideo, switchSubTab, bukaSubTab, claimGameXp } from './ui/course.js';
+import { switchSubTab, bukaSubTab, claimGameXp } from './ui/course.js';
 import { filterPdfLibrary, closeDocReader } from './ui/library.js';
 import {
   toggleMobileDrawer,
@@ -66,7 +66,6 @@ const PrototypeApp = {
   bukaGantiPin,
 
   // Pemutar materi
-  togglePlayVideo,
   switchSubTab,
   bukaSubTab,
   toggleAccordion,

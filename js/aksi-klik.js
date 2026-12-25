@@ -64,6 +64,23 @@
 
   var terikat = typeof WeakSet === 'function' ? new WeakSet() : null;
 
+  /**
+   * <div>, <span>, dan <a> tanpa href yang bisa diklik juga harus bisa dicapai
+   * Tab dan ditekan Enter/Spasi. Latar modal (perintahnya bersyarat atau hanya
+   * stopPropagation) bukan tombol, jadi dilewati.
+   */
+  function bisaDitekan(el, langkah) {
+    if (el.matches('button, input, select, textarea, summary, a[href]')) return;
+    if (!langkah.some(function (l) { return !l.henti && !l.syarat; })) return;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    el.addEventListener('keydown', function (event) {
+      if (event.target !== el || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      el.click();
+    });
+  }
+
   function ikat(el) {
     if (terikat ? terikat.has(el) : el.__aksiKlik) return;
     var sumber = el.getAttribute(ATRIBUT);
@@ -76,6 +93,7 @@
     }
     if (terikat) terikat.add(el); else el.__aksiKlik = true;
 
+    bisaDitekan(el, langkah);
     el.addEventListener('click', function (event) {
       for (var i = 0; i < langkah.length; i++) {
         var l = langkah[i];

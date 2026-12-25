@@ -362,7 +362,7 @@ h2.studio-h3 { font-size: 28px; }
     margin-bottom: 8px;
     font-size: 11px;
     letter-spacing: .1em;
-    color: var(--emas-terang);
+    color: var(--teks-terbalik);
   }
   .m-lt-title {
     font-family: var(--font-judul);
@@ -372,7 +372,7 @@ h2.studio-h3 { font-size: 28px; }
     letter-spacing: var(--judul-spasi);
   }
   /* Abu hangat redup terlalu pucat di atas teal (kontras < 3:1). */
-  .m-lt-sub { color: rgb(var(--rgb-putih) / 0.86); font-weight: 400; }
+  .m-lt-sub { color: var(--teks-terbalik); font-weight: 400; }
   .m-chip {
     background: transparent;
     border: 1px solid rgb(var(--rgb-putih) / 0.3);
@@ -449,3 +449,9 @@ h2.studio-h3 { font-size: 28px; }
   .dy-kartu-angka strong { font-size: 30px; }
   .auth-step-title { font-size: 24px; }
 }
+
+/* Keterangan di kotak pemutar bila babnya belum punya video (26 Des 2026) */
+.video-status { font-size: 13px; color: var(--teks-terbalik-redup); }
+
+/* Elemen yang dijadikan tombol oleh js/aksi-klik.js & js/ui/syllabus.js */
+[role="button"]:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }

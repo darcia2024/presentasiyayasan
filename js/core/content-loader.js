@@ -67,7 +67,8 @@ export async function muatSilabusTerbit(jenjang) {
         pelajaranAktifPunyaVideo = !!daftarPelajaran[0].video_path;
       }
       return {
-        code: `${String(modul.tahap).padStart(2, '0')}`,
+        // Nomor urut di daftar. Dulu nomor TAHAP, jadi dua modul setahap sama-sama "01".
+        code: String(iModul + 1).padStart(2, '0'),
         title: modul.judul,
         duration: totalMenit(daftarPelajaran),
         open: iModul === 0,

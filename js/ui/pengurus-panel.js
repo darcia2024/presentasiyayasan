@@ -400,6 +400,7 @@ function tabelSantri(daftar, kelasList) {
     const selectKelas = document.createElement('select');
     selectKelas.className = 'pengurus-select';
     selectKelas.title = 'Kelas santri';
+    selectKelas.setAttribute('aria-label', 'Kelas santri');
     const optKosong = document.createElement('option');
     optKosong.value = '';
     optKosong.textContent = '— Belum ada kelas —';
@@ -653,20 +654,27 @@ function renderFormSantri(body) {
   );
 }
 
+let nomorIsian = 0;
+/** <label> yang tersambung ke isiannya, supaya labelnya bisa diketuk dan dibaca pembaca layar. */
+function labelUntuk(isian, teks) {
+  isian.id = isian.id || `panelIsian${++nomorIsian}`;
+  const el = buatEl('label', 'studio-label', teks);
+  el.htmlFor = isian.id;
+  return el;
+}
+
 function fieldTeks(label, tipe, placeholder) {
   const wrap = buatEl('div', 'studio-field');
-  wrap.appendChild(buatEl('label', 'studio-label', label));
   const input = document.createElement('input');
   input.type = tipe;
   input.className = 'studio-input';
   input.placeholder = placeholder || '';
-  wrap.appendChild(input);
+  wrap.append(labelUntuk(input, label), input);
   return { wrap, input };
 }
 
 function fieldSelect(label, opsi) {
   const wrap = buatEl('div', 'studio-field');
-  wrap.appendChild(buatEl('label', 'studio-label', label));
   const select = document.createElement('select');
   select.className = 'studio-input';
   opsi.forEach((o) => {
@@ -675,7 +683,7 @@ function fieldSelect(label, opsi) {
     opt.textContent = o.label;
     select.appendChild(opt);
   });
-  wrap.appendChild(select);
+  wrap.append(labelUntuk(select, label), select);
   return { wrap, select };
 }
 
@@ -743,7 +751,7 @@ function barisAkun(a, idSaya) {
 
   const status = buatEl('div', 'studio-list-item-meta', NAMA_STATUS_AKUN[a.status] || a.status);
   status.style.fontWeight = '700';
-  status.style.color = a.status === 'aktif' ? 'var(--teal-primary)' : a.status === 'menunggu' ? 'var(--emas-tua)' : 'var(--status-bahaya)';
+  status.style.color = a.status === 'aktif' ? 'var(--teal-hover)' : a.status === 'menunggu' ? 'var(--emas-tua)' : 'var(--status-bahaya)';
   main.appendChild(status);
   if (a.alasan_status && a.status !== 'aktif') {
     main.appendChild(buatEl('div', 'studio-field-hint', `Alasan: ${a.alasan_status}`));
@@ -880,8 +888,8 @@ async function bagianKetentuan(body, semuaAkun) {
   const fJudul = fieldTeks('Judul', 'text', 'Ketentuan Penggunaan Materi PERISA Azhariyah');
   fJudul.input.value = ket?.judul || '';
   const wrapIsi = buatEl('div', 'studio-field');
-  wrapIsi.appendChild(buatEl('label', 'studio-label', 'Isi ketentuan'));
   const isi = document.createElement('textarea');
+  wrapIsi.appendChild(labelUntuk(isi, 'Isi ketentuan'));
   isi.className = 'studio-input';
   isi.rows = 10;
   isi.value = ket?.isi || '';
@@ -1842,8 +1850,8 @@ function renderFormSantriKelas(body) {
   const form = buatEl('div', 'studio-form');
 
   const field = buatEl('div', 'studio-field');
-  field.appendChild(buatEl('label', 'studio-label', 'Nama santri — satu nama per baris'));
   const area = document.createElement('textarea');
+  field.appendChild(labelUntuk(area, 'Nama santri — satu nama per baris'));
   area.className = 'studio-input';
   area.rows = 10;
   area.placeholder = 'Aisyah Zahra\nMuhammad Fauzan\nKhadijah Salma';

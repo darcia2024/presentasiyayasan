@@ -311,7 +311,7 @@ select.auth-input {
   font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--teal-primary);
+  color: var(--teal-hover);
   text-align: center;
   cursor: pointer;
 }
@@ -404,4 +404,8 @@ select.auth-input {
   .auth-card {
     padding: 24px 20px 22px;
   }
+}
+
+@media (max-width: 768px) {
+  .auth-tautan { min-height: 44px; }
 }

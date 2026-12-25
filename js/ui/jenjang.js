@@ -60,6 +60,22 @@ let giliranTerakhir = 0;
 /** Silabus yang sedang tampil — dipegang supaya bab yang dipilih bisa diperbarui di tempat. */
 let silabusKini = null;
 let giliranPilih = 0;
+let labelJenjangKini = '';
+
+const TANPA_VIDEO = 'Bab ini belum punya video.';
+
+/** Judul, deskripsi, dan remah roti modul yang babnya sedang dibuka. */
+function tulisKepalaModul(modul) {
+  const bab = modul.lessons.map((l) => l.name);
+  setText('courseMainTitle', modul.title);
+  setText(
+    'aboutCourseDesc',
+    bab.length
+      ? `${modul.title} terdiri dari ${bab.length} pelajaran: ${bab.join(', ')}.`
+      : `${modul.title} belum punya pelajaran. Super Admin menambahkannya lewat Studio Kurikulum.`,
+  );
+  setBreadcrumb('Kurikulum', `Bahasa Arab Jenjang ${labelJenjangKini}`, modul.title);
+}
 
 /** Baca keadaan buka/tutup bagian silabus dari layar, supaya digambar ulang tidak menutup ulang semuanya. */
 function simpanKeadaanBuka() {
@@ -89,8 +105,10 @@ async function pilihPelajaran(lesson) {
   silabusKini.forEach((s) => s.lessons.forEach((l) => { l.active = l === lesson; }));
   catatBukaMateri('pelajaran', lesson.id); // Tahap 3: log akses materi
   setText('currentVideoSubtitle', lesson.name);
-  sembunyikanVideoPelajaran();
+  sembunyikanVideoPelajaran(lesson.videoAda ? '' : TANPA_VIDEO);
   pasangKotakPpt(lesson, { sesudahUbah: gambarUlangSilabus });
+  const modul = silabusKini.find((s) => s.lessons.includes(lesson));
+  if (modul) tulisKepalaModul(modul);
 
   const [mufrodat] = await Promise.all([
     muatMufrodatPelajaran(lesson.id),
@@ -277,18 +295,11 @@ export async function muatKontenJenjang(jenjang) {
   const label = NAMA_JENJANG[jenjang] || String(jenjang || '').toUpperCase();
   const m = hasil.modulAktif;
   if (m) {
-    setText('courseMainTitle', m.judul);
     setText('courseJenjangText', `Jenjang ${label}`);
     setText('courseJumlahModul', `${m.jumlahModul} Modul Pembelajaran`);
     if (m.pelajaranJudul) setText('currentVideoSubtitle', m.pelajaranJudul);
-    const bab = m.daftarPelajaran || [];
-    setText(
-      'aboutCourseDesc',
-      bab.length
-        ? `${m.judul} terdiri dari ${bab.length} pelajaran: ${bab.join(', ')}.`
-        : `${m.judul} belum punya pelajaran. Super Admin menambahkannya lewat Studio Kurikulum.`,
-    );
-    setBreadcrumb('Kurikulum', `Bahasa Arab Jenjang ${label}`, m.judul);
+    labelJenjangKini = label;
+    tulisKepalaModul(silabusKini[0]);
   }
 
   if (!hasil.pelajaranAktifId) {
@@ -298,7 +309,7 @@ export async function muatKontenJenjang(jenjang) {
     return;
   }
 
-  if (!hasil.pelajaranAktifPunyaVideo) sembunyikanVideoPelajaran();
+  if (!hasil.pelajaranAktifPunyaVideo) sembunyikanVideoPelajaran(TANPA_VIDEO);
   const [mufrodat] = await Promise.all([
     muatMufrodatPelajaran(hasil.pelajaranAktifId),
     hasil.pelajaranAktifPunyaVideo ? tampilkanVideoPelajaran(hasil.pelajaranAktifId) : null,

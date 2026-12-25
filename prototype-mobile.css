@@ -210,7 +210,7 @@
   .m-splash-foot {
     position: absolute;
     bottom: calc(26px + var(--m-sab));
-    font-size: 10.5px;
+    font-size: 11px;
     color: rgb(var(--rgb-putih) / 0.4);
     font-weight: 600;
     text-align: center;
@@ -295,7 +295,7 @@
   }
 
   .m-install-sub {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--teks-terbalik-redup);
     font-weight: 600;
     margin-top: 2px;
@@ -425,8 +425,8 @@
   }
 
   .mobile-brand-sub {
-    font-size: 9.5px !important;
-    color: var(--teks-terbalik-aksen) !important;
+    font-size: 11px !important;
+    color: var(--teks-terbalik) !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
   }
@@ -534,7 +534,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -712,14 +712,14 @@
   }
 
   .m-drawer-usub {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--teks-terbalik-aksen);
     font-weight: 600;
     margin-top: 2px;
   }
 
   .m-drawer-label {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -832,7 +832,7 @@
     gap: 3px !important;
     color: var(--teks-samar) !important;
     text-decoration: none !important;
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
     letter-spacing: 0.005em !important;
     flex: 1 !important;
@@ -1080,7 +1080,7 @@
   .m-progress-body { flex: 1; min-width: 0; }
 
   .m-progress-label {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     color: var(--teal-primary);
     text-transform: uppercase;
@@ -1161,7 +1161,7 @@
   }
 
   .beranda-metric-card > div:last-child > div:last-child {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     line-height: 1.35 !important;
     margin-top: 2px !important;
   }
@@ -1261,7 +1261,7 @@
   }
 
   .m-level-desc {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     margin-top: 2px !important;
   }
 
@@ -1553,7 +1553,7 @@
     line-height: 1.35 !important;
   }
 
-  .section-dur-text { font-size: 10.5px !important; white-space: nowrap !important; }
+  .section-dur-text { font-size: 11px !important; white-space: nowrap !important; }
 
   .toggle-caret {
     font-size: 15px !important;
@@ -1571,7 +1571,7 @@
 
   .lesson-left-title { font-size: 12.5px !important; line-height: 1.35 !important; }
   .lesson-left-title i { font-size: 17px !important; flex-shrink: 0 !important; }
-  .lesson-time { font-size: 10.5px !important; white-space: nowrap !important; }
+  .lesson-time { font-size: 11px !important; white-space: nowrap !important; }
   .lesson-sub-row:active { background: var(--bg-subtle) !important; }
 
   .author-profile-card { padding: 16px !important; }
@@ -1674,9 +1674,9 @@
     padding: 4px !important;
   }
 
-  .pdf-card-badge { grid-area: badge !important; font-size: 9.5px !important; padding: 3px 9px !important; }
+  .pdf-card-badge { grid-area: badge !important; font-size: 11px !important; padding: 3px 9px !important; }
   .pdf-card-title { grid-area: title !important; font-size: 13.5px !important; line-height: 1.35 !important; }
-  .pdf-card-meta  { grid-area: meta !important; font-size: 10.5px !important; }
+  .pdf-card-meta  { grid-area: meta !important; font-size: 11px !important; }
 
   .pdf-card-actions {
     grid-area: actions !important;
@@ -1748,7 +1748,7 @@
   }
 
   #viewAdminPanel > div:nth-child(2) .beranda-metric-card div div:last-child {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     line-height: 1.35 !important;
     margin-top: 3px !important;
   }
@@ -1774,8 +1774,10 @@
     height: 40px !important;
   }
 
+  .lesson-left-title { min-height: 40px; }
+
   .lesson-ppt-btn {
-    min-height: 34px !important;
+    min-height: 40px !important;
     padding-left: 12px !important;
     padding-right: 12px !important;
   }
@@ -1820,7 +1822,7 @@
     grid-column: 2 / 3 !important;
     grid-row: 1 !important;
     text-align: right !important;
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     color: var(--text-muted) !important;
     font-weight: 700 !important;
     align-self: center !important;
@@ -1991,7 +1993,7 @@
   .pdf-sheet-header { gap: 10px !important; }
 
   .pdf-sheet-header > div:last-child {
-    font-size: 8.5px !important;
+    font-size: 11px !important;
     text-align: right !important;
     line-height: 1.3 !important;
   }
@@ -2196,7 +2198,7 @@
   }
 
   .m-ring-label {
-    font-size: 8.5px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
     color: var(--teal-primary);

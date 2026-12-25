@@ -1,9 +1,10 @@
 /**
- * PERISA AZHARIYAH — Pemutar Materi & Sub-Tab Modul
+ * PERISA AZHARIYAH — Sub-Tab Modul
  *
- * CATATAN FASE 3: pemutar video di sini masih peraga. Video sungguhan memakai
- * URL bertanda tangan berumur pendek.
- * CATATAN FASE 4: XP kuis dihitung di server, bukan di sini.
+ * Tombol putar peraga (togglePlayVideo) serta tab "Pemberitahuan" dan
+ * "Catatan & Ulasan" dihapus 26 Des 2026: tombolnya hanya mengaku memutar
+ * video, dan kedua tab itu tidak punya sumber data sehingga selalu kosong.
+ * Video sungguhan ada di js/ui/video-player.js.
  */
 
 import { playTone, showToast } from '../core/feedback.js';
@@ -11,26 +12,8 @@ import { playTone, showToast } from '../core/feedback.js';
 const SUB_TABS = {
   ringkasan: 'Ringkasan Materi',
   audio: 'Pelafalan Mufrodat',
-  kuis: 'Evaluasi Pemahaman',
-  pengumuman: 'Pemberitahuan Yayasan',
-  ulasan: 'Catatan & Ulasan'
+  kuis: 'Evaluasi Pemahaman'
 };
-
-export function togglePlayVideo() {
-  const playIcon = document.getElementById('playIcon');
-  if (!playIcon) return;
-
-  const isPlaying = playIcon.classList.contains('ph-pause');
-  if (isPlaying) {
-    playIcon.className = 'ph ph-play';
-    showToast('Video materi dijeda');
-    playTone(400, 'sine', 0.08, 0.06);
-  } else {
-    playIcon.className = 'ph ph-pause';
-    showToast('Memutar video pembelajaran...');
-    playTone(600, 'sine', 0.1, 0.06);
-  }
-}
 
 export function switchSubTab(tabName) {
   document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
@@ -62,6 +45,10 @@ export function switchSubTab(tabName) {
 export function bukaSubTab(tabName) {
   if (window.PrototypeApp?.switchMainView) window.PrototypeApp.switchMainView('kurikulum');
   switchSubTab(tabName);
+  // Jeda yang sama dengan bukaModul(): switchMainView mengembalikan gulir ke atas.
+  setTimeout(() => {
+    document.querySelector('.ref-sub-tabs-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 90);
 }
 
 export function claimGameXp() {

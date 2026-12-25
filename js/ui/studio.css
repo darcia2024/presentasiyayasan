@@ -271,7 +271,7 @@
 
 .studio-chip--terbit {
   background: var(--teal-light);
-  color: var(--teal-primary);
+  color: var(--teal-hover);
 }
 
 /* ------------------------------------------------------- Status dropdown */
@@ -655,7 +655,7 @@
 }
 
 .pengurus-label-kecil {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1052,7 +1052,7 @@ body.ppt-player-terbuka { overflow: hidden; }
 .ppt-player-judul-wrap { min-width: 0; }
 
 .ppt-player-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1308,7 +1308,7 @@ body.ppt-player-terbuka { overflow: hidden; }
 .dy-butir-teks .dy-tanda {
   display: inline-block; vertical-align: 1px; margin-right: 6px; padding: 1px 7px; border-radius: 999px;
   background: var(--status-bahaya-lembut); color: var(--status-bahaya-tua);
-  font-size: 10.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase;
+  font-size: 11px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase;
 }
 .dy-aksi {
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
@@ -1357,7 +1357,7 @@ body.ppt-player-terbuka { overflow: hidden; }
 .dy-tautan {
   display: inline-flex; align-items: center; gap: 4px; margin-bottom: 12px;
   background: none; border: 0; padding: 6px 0; cursor: pointer;
-  font-family: var(--font-family); font-size: 12.5px; font-weight: 700; color: var(--teal-primary);
+  font-family: var(--font-family); font-size: 12.5px; font-weight: 700; color: var(--teal-hover);
 }
 .dy-pertemuan {
   list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-color);
@@ -1441,7 +1441,7 @@ body.ppt-player-terbuka { overflow: hidden; }
    dipakai bersama; ini tambahan khusus wali.
    ========================================================================== */
 #viewWaliDashboard { padding: 24px 32px 40px; max-width: 980px; }
-.dy-hitung.is-emas { background: var(--gold-primary); }
+.dy-hitung.is-emas { background: var(--gold-dark); }
 .dw-tenang { background: var(--bg-subtle); color: var(--text-body); }
 .dw-tenang > i { color: var(--text-muted); }
 
@@ -1466,7 +1466,7 @@ body.ppt-player-terbuka { overflow: hidden; }
 
 .dw-tautan {
   display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  font-size: 12.5px; font-weight: 700; color: var(--teal-primary); text-decoration: none;
+  font-size: 12.5px; font-weight: 700; color: var(--teal-hover); text-decoration: none;
 }
 .dw-tautan:hover { text-decoration: underline; }
 a.dy-aksi { text-decoration: none; }
@@ -1659,4 +1659,24 @@ a.dy-aksi { text-decoration: none; }
 @media (max-width: 900px) {
   .panel-alasan { width: 100%; }
   .panel-alasan-aksi > button { flex: 1 1 auto; }
+}
+
+/* ==========================================================================
+   Target sentuh di HP (26 Des 2026): minimal 44px supaya mudah diketuk jari.
+   ========================================================================== */
+@media (max-width: 768px) {
+  .studio-tab, .dy-tautan, .dw-tautan, .dy-segarkan, .studio-breadcrumb-item, .lesson-ppt-btn,
+  .studio-btn-primary, .studio-btn-secondary, .studio-btn-danger, .studio-btn-text { min-height: 44px; }
+  button.studio-chip { min-height: 40px; } .m-chip, .sub-tab-btn { min-height: 44px !important; }
+  .mobile-brand-wrap, #mobileUserAvatarTag { position: relative; }
+  .mobile-brand-wrap::after, #mobileUserAvatarTag::after { content: ''; position: absolute; inset: -6px; }
+  .studio-breadcrumb-item { display: inline-flex; align-items: center; }
+}
+
+/* Kelas Saya: jarak judul ke kartu, dan judul tidak dobel di HP (26 Des 2026) */
+.kelas-saya-isi .studio-h3 { margin-bottom: 12px; }
+.kelas-saya-isi .studio-form-actions { margin-top: 12px; }
+@media (max-width: 768px) {
+  .kelas-saya-kepala h2 { display: none; }
+  .kelas-saya-isi .studio-h3 { font-size: 19px; }
 }

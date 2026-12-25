@@ -38,6 +38,7 @@ function buatKartu(m, indeks) {
   tombol.className = 'icon-circle-btn speaker-play-btn';
   tombol.title = m.audio_url ? 'Dengarkan Rekaman Asli' : 'Dengarkan (Suara Mesin)';
   tombol.type = 'button';
+  tombol.setAttribute('aria-label', `Dengarkan ${m.latin || m.arab}`);
   const ikon = document.createElement('i');
   ikon.className = 'ph ph-speaker-high';
   tombol.appendChild(ikon);
