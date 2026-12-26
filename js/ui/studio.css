@@ -654,6 +654,17 @@
   gap: 5px;
 }
 
+/* Hubungkan / ganti wali (26 Des 2026) */
+.pengurus-wali-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.pengurus-wali-aksi .pengurus-select { width: 100%; max-width: 100%; min-width: 0; }
+.pengurus-wali-aksi button { padding: 6px 12px; font-size: 11.5px; }
+.pengurus-wali-aksi > .studio-btn-text:only-child { padding-left: 0; }
+
 .pengurus-label-kecil {
   font-size: 11px;
   font-weight: 700;

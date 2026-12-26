@@ -19,6 +19,8 @@
 --   6. Umi mencabut izin guru -> tertutup seketika. Keanggotaan kelas
 --      santri berakhir -> tertutup.
 --   7. Ketentuan: santri menyetujui versi terbaru.
+--   8. Umi menghubungkan wali yang mendaftar sendiri ke santrinya, dan
+--      memindahkan santri yang keanggotaannya sudah berakhir -> terbuka lagi.
 
 do $$
 declare
@@ -27,6 +29,7 @@ declare
   v_umi   uuid;
   v_guru  uuid := gen_random_uuid();
   v_santri uuid := gen_random_uuid();
+  v_wali  uuid := gen_random_uuid();
   v_modul uuid;
   v_pel   uuid;
   v_kelas uuid;
@@ -125,6 +128,26 @@ begin
 
   update santri set kelas_berlaku_sampai = current_date - 1 where id = v_santri;
   hasil := hasil || format('6b keanggotaan kelas berakhir -> tertutup: %s', not akses_modul(v_santri, v_modul));
+
+  -- ------------------------------------------------ 8. wali & pindah kelas
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, raw_app_meta_data, created_at, updated_at)
+  values (v_wali, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'uji-wali-' || v_wali || '@contoh.invalid',
+          jsonb_build_object('jenis', 'wali', 'nama', 'Wali Uji'), '{}', now(), now());
+  update akun set status = 'aktif' where id = v_wali;
+  execute 'set local role authenticated';  -- klaim masih milik Umi
+  update santri set wali_id = v_wali, kelas_id = v_kelas, kelas_berlaku_sampai = null where id = v_santri;
+  execute 'reset role';
+  hasil := hasil || format('8a pindah kelas lewat Panel membuka materi lagi: %s', akses_modul(v_santri, v_modul));
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_wali, 'role', 'authenticated', 'akun_jenis', 'wali')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into v_n from santri where id = v_santri;
+  hasil := hasil || format('8b wali melihat anak yang dihubungkan: %s', v_n = 1);
+  select count(*) into v_n from modul where id = v_modul;
+  hasil := hasil || format('8c wali melihat modul kelas anaknya: %s', v_n = 1);
+  update santri set wali_id = null where id = v_santri;
+  execute 'reset role';
+  hasil := hasil || format('8d wali tidak bisa mengubah data santri: %s', (select wali_id from santri where id = v_santri) = v_wali);
 
   update akun set status = 'ditangguhkan' where id = v_santri;
   update santri set kelas_berlaku_sampai = null where id = v_santri;

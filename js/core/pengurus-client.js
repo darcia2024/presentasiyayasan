@@ -235,7 +235,7 @@ export async function daftarSantriAdmin() {
   return data || [];
 }
 
-/** @param {string} santriId @param {object} patch kolom yang diizinkan RLS admin: status, beasiswa, infaq_aktif, kelas_id */
+/** @param {string} santriId @param {object} patch kolom yang diizinkan RLS admin: status, beasiswa, infaq_aktif, kelas_id, kelas_berlaku_sampai, wali_id */
 export async function perbaruiSantri(santriId, patch) {
   const client = getSupabaseClient();
   const { error } = await client.from('santri').update(patch).eq('id', santriId);

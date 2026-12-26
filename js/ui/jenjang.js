@@ -232,13 +232,16 @@ function tampilkanKurikulumKosong(jenjang) {
   setText('courseJumlahModul', 'Belum ada modul terbit');
   setText('courseDurasiTotal', '');
   setText('currentVideoArabic', '');
-  setText('currentVideoSubtitle', 'Materi untuk jenjang ini belum diterbitkan');
   // Tahap 2 (30 Nov 2026): bagi santri/wali, kosong biasanya berarti
   // "belum masuk kelas", bukan "belum diterbitkan" — katakan jalan keluarnya.
   const jenisAkun = bacaSesi()?.akun?.akun_jenis;
+  const lewatKelas = jenisAkun === 'santri' || jenisAkun === 'wali';
+  setText('currentVideoSubtitle', lewatKelas
+    ? 'Belum ada materi yang terbuka. Cek menu Kelas Saya.'
+    : 'Materi untuk jenjang ini belum diterbitkan');
   setText(
     'aboutCourseDesc',
-    jenisAkun === 'santri' || jenisAkun === 'wali'
+    lewatKelas
       ? 'Materi terbuka lewat kelas. Kalau belum masuk kelas, buka menu "Kelas Saya" lalu minta masuk; ' +
         'materinya muncul di sini begitu Super Admin menyetujui.'
       : 'Belum ada modul terbit yang bisa Anda buka di jenjang ini. Super Admin menyusunnya lewat Studio Kurikulum ' +

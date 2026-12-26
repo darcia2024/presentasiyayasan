@@ -341,7 +341,7 @@ async function renderSantri(body) {
 
   const wrapMuat = pesanMemuat();
   body.appendChild(wrapMuat);
-  const [daftar, kelasList] = await Promise.all([daftarSantriAdmin(), daftarKelas()]);
+  const [daftar, kelasList, akunAktif] = await Promise.all([daftarSantriAdmin(), daftarKelas(), daftarAkun('aktif')]);
   body.removeChild(wrapMuat);
 
   if (!daftar.length) {
@@ -349,7 +349,8 @@ async function renderSantri(body) {
     return;
   }
 
-  body.appendChild(tabelSantri(daftar, kelasList));
+  const waliList = akunAktif.filter((a) => a.jenis === 'wali').sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+  body.appendChild(tabelSantri(daftar, kelasList, waliList));
 }
 
 /**
@@ -363,8 +364,9 @@ async function renderSantri(body) {
  * di js/ui/studio.css untuk aturan lipatnya.
  *
  * @param {Array} daftar @param {Array} kelasList dipakai isi dropdown kelas per kartu.
+ * @param {Array} waliList akun wali aktif, untuk menghubungkan wali ke santri.
  */
-function tabelSantri(daftar, kelasList) {
+function tabelSantri(daftar, kelasList, waliList) {
   const wrap = buatEl('div', 'pengurus-daftar');
 
   daftar.forEach((s) => {
@@ -391,7 +393,7 @@ function tabelSantri(daftar, kelasList) {
     if (s.wali) {
       namaWali.title = `${s.wali.nama} — ${formatNomorWa(s.wali.nomor_wa)}`;
     }
-    sekunder.append(namaWali, teleponWali);
+    sekunder.append(namaWali, teleponWali, tombolHubungkanWali(s, waliList));
     kartu.appendChild(sekunder);
 
     /* --- Kontrol: kelas, status, beasiswa, infaq, hapus --- */
@@ -416,7 +418,9 @@ function tabelSantri(daftar, kelasList) {
       });
     selectKelas.addEventListener('change', () =>
       jalankan(async () => {
-        await perbaruiSantri(s.id, { kelas_id: selectKelas.value || null });
+        // Tanggal berakhir milik kelas LAMA dikosongkan; kalau terbawa dan
+        // sudah lewat, santri masuk kelas baru tetapi materinya tetap terkunci.
+        await perbaruiSantri(s.id, { kelas_id: selectKelas.value || null, kelas_berlaku_sampai: null });
         showToast(`Kelas ${s.nama} diperbarui.`);
       }, 'Gagal memperbarui kelas.'),
     );
@@ -454,7 +458,8 @@ function tabelSantri(daftar, kelasList) {
      * Menetapkan PIN baru sekaligus membuka kunci akun — wali yang salah
      * lima kali lalu menelepon pengurus tidak perlu menunggu 15 menit lagi
      * sesudah ditolong. */
-    if (s.wali?.id) {
+    // Wali yang mendaftar dengan email tidak punya nomor WA, jadi tidak ber-PIN.
+    if (s.wali?.id && s.wali.nomor_wa) {
       const btnPin = buatEl('button', 'studio-btn-text', 'Atur PIN');
       btnPin.type = 'button';
       btnPin.style.cssText = 'padding:6px 13px; font-size:11.5px;';
@@ -502,6 +507,59 @@ function tabelSantri(daftar, kelasList) {
   });
 
   return wrap;
+}
+
+/**
+ * Hubungkan santri ke akun wali yang sudah ada (26 Des 2026).
+ *
+ * Wali yang mendaftar sendiri dengan email tidak punya nomor WA, sedangkan
+ * formulir "Daftarkan Wali & Santri" mencari wali lewat nomor WA — jadi
+ * anaknya tidak pernah bisa disambungkan ke akun itu.
+ */
+function tombolHubungkanWali(s, waliList) {
+  const wadah = buatEl('div', 'pengurus-wali-aksi');
+  const label = s.wali ? 'Ganti wali' : 'Hubungkan wali';
+  const btn = buatEl('button', 'studio-btn-text', label);
+  btn.type = 'button';
+  btn.setAttribute('aria-label', `${label} ${s.nama}`);
+  wadah.appendChild(btn);
+
+  btn.addEventListener('click', () => {
+    if (!waliList.length) {
+      showToast('Belum ada akun wali yang aktif. Setujui dulu di tab Akun & Persetujuan.');
+      return;
+    }
+    const pilih = document.createElement('select');
+    pilih.className = 'pengurus-select';
+    pilih.setAttribute('aria-label', `Akun wali untuk ${s.nama}`);
+    [{ id: '', nama: '— Tanpa wali —' }, ...waliList].forEach((w) => {
+      const opt = document.createElement('option');
+      opt.value = w.id;
+      const kontak = w.email || formatNomorWa(w.nomor_wa);
+      opt.textContent = kontak ? `${w.nama} (${kontak})` : w.nama;
+      if (w.id === (s.wali?.id || '')) opt.selected = true;
+      pilih.appendChild(opt);
+    });
+    const btnSimpan = buatEl('button', 'studio-btn-secondary', 'Simpan');
+    btnSimpan.type = 'button';
+    const btnBatal = buatEl('button', 'studio-btn-text', 'Batal');
+    btnBatal.type = 'button';
+    btnBatal.addEventListener('click', () => wadah.replaceChildren(btn));
+    btnSimpan.addEventListener('click', () => jalankan(async () => {
+      btnSimpan.disabled = true;
+      try {
+        await perbaruiSantri(s.id, { wali_id: pilih.value || null });
+        const wali = waliList.find((w) => w.id === pilih.value);
+        showToast(wali ? `${s.nama} terhubung ke ${wali.nama}.` : `Wali ${s.nama} dilepas.`);
+        render();
+      } finally {
+        btnSimpan.disabled = false;
+      }
+    }, 'Gagal menghubungkan wali.'));
+    wadah.replaceChildren(pilih, btnSimpan, btnBatal);
+    pilih.focus();
+  });
+  return wadah;
 }
 
 /**
@@ -568,16 +626,16 @@ function renderFormSantri(body) {
   /* PIN login keluarga (12 Sep 2026, menggantikan OTP WhatsApp).
      Ditaruh tepat di bawah nomor WA karena keduanya adalah SATU hal bagi
      pengurus: pasangan yang akan mereka sampaikan ke keluarga. */
-  const fPin = fieldTeks('PIN Login (6–12 angka)', 'text', 'mis. 482913');
+  const fPin = fieldTeks('PIN Aktivasi (6–12 angka)', 'text', 'mis. 482913');
   fPin.input.inputMode = 'numeric';
   fPin.input.maxLength = 12;
   const bantuanPin = buatEl(
     'div',
     'studio-field-hint',
-    'Dipakai wali untuk masuk bersama nomor WA di atas. Sampaikan langsung ke ' +
-      'wali, jangan lewat pesan yang bisa diteruskan. Wali bisa menggantinya ' +
-      'sendiri lewat Pengaturan Akun. Untuk wali yang SUDAH terdaftar, kolom ' +
-      'ini diabaikan — PIN lamanya tetap berlaku.',
+    'Dipakai wali SEKALI saja untuk mengaktifkan akunnya lewat "Punya akun lama? ' +
+      'Aktifkan di sini", lalu ia masuk dengan email dan password. Sampaikan ' +
+      'langsung ke wali, jangan lewat pesan yang bisa diteruskan. Untuk wali ' +
+      'yang SUDAH terdaftar, kolom ini diabaikan.',
   );
   fPin.wrap.appendChild(bantuanPin);
   form.appendChild(fPin.wrap);
@@ -822,7 +880,8 @@ async function renderAkun(body) {
 
   const ket = buatEl('div', 'studio-field-hint',
     'Orang yang mendaftar sendiri belum bisa membuka apa pun sampai disetujui. '
-    + 'Guru yang disetujui masuk sebagai guru internal; ubah kategorinya di tab Guru bila perlu.');
+    + 'Guru yang disetujui masuk sebagai guru internal; ubah kategorinya di tab Guru bila perlu. '
+    + 'Wali yang disetujui dihubungkan ke anaknya di tab Santri & Wali, tombol "Hubungkan wali".');
   ket.style.marginBottom = '12px';
   body.appendChild(ket);
 
@@ -1448,14 +1507,14 @@ function renderFormGuru(body) {
   const fNama = fieldTeks('Nama Guru', 'text', 'mis. Ustazah Afida');
   const fWa = fieldTeks('Nomor WhatsApp', 'tel', '0812xxxxxxx');
   fWa.input.inputMode = 'tel';
-  fWa.wrap.appendChild(buatEl('div', 'studio-field-hint', 'Nomor ini yang dipakai guru untuk masuk. Satu nomor hanya untuk satu akun.'));
+  fWa.wrap.appendChild(buatEl('div', 'studio-field-hint', 'Dipakai guru sekali saja untuk mengaktifkan akunnya. Satu nomor hanya untuk satu akun.'));
 
   const fPin = fieldTeks('PIN Awal (6–12 angka)', 'text', 'mis. 482913');
   fPin.input.inputMode = 'numeric';
   fPin.input.maxLength = 12;
   fPin.input.autocomplete = 'off';
   fPin.wrap.appendChild(buatEl('div', 'studio-field-hint',
-    'Sampaikan langsung ke guru, jangan lewat pesan yang bisa diteruskan. Guru bisa menggantinya sendiri lewat menu Ganti PIN.'));
+    'Sampaikan langsung ke guru, jangan lewat pesan yang bisa diteruskan. Guru mengaktifkan akunnya lewat "Punya akun lama? Aktifkan di sini", lalu masuk dengan email dan password.'));
 
   const fKategori = fieldSelect('Kategori', [
     { value: 'internal', label: 'Internal — kelas, santri, absensi & materi' },

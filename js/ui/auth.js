@@ -843,6 +843,31 @@ function terapkanVisibilitasWali() {
   if (itemMobile) itemMobile.style.display = terlihat;
 }
 
+/**
+ * Daftar anak di sesi wali disusun saat login. Anak yang dihubungkan (atau
+ * dilepas) Super Admin sesudah itu baru terlihat kalau daftarnya dibaca ulang
+ * setiap aplikasi dibuka (26 Des 2026).
+ */
+async function segarkanDaftarAnak() {
+  const sesi = bacaSesi();
+  if (sesi?.akun?.akun_jenis !== 'wali') return;
+  try {
+    const { data, error } = await getSupabaseClient()
+      .from('santri')
+      .select('id, nama, jenjang, inisial, status')
+      .eq('wali_id', sesi.akun.id)
+      .eq('status', 'aktif');
+    if (error || !data) return;
+    const kunci = (daftar) => daftar.map((s) => s.id).sort().join(',');
+    if (kunci(data) === kunci(sesi.santri || [])) return;
+    const terkini = bacaSesi();
+    if (terkini?.akun?.id !== sesi.akun.id) return; // sudah keluar / ganti akun
+    const masihAda = data.some((s) => s.id === terkini.santriAktifId);
+    simpanSesi({ ...terkini, santri: data, santriAktifId: masihAda ? terkini.santriAktifId : (data[0]?.id || null) });
+    location.reload();
+  } catch (_) { /* tetap memakai daftar lama */ }
+}
+
 function selesai() {
   const gate = $('authGate');
   if (gate) gate.style.display = 'none';
@@ -898,6 +923,7 @@ export function initAuthGate() {
     // sama dengan login baru — lihat arahkanKeDashboard().
     arahkanKeDashboard();
     periksaKetentuan();
+    segarkanDaftarAnak();
     return;
   }
 

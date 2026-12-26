@@ -640,7 +640,7 @@ function renderLembar(wadah) {
   const form = buatEl('div', 'studio-form');
 
   const barisCakupan = buatEl('div', 'studio-field');
-  barisCakupan.appendChild(buatEl('label', 'studio-label', 'Cakupan pembelajaran'));
+  barisCakupan.appendChild(buatEl('div', 'studio-label', 'Cakupan pembelajaran'));
   const wadahCakupan = document.createElement('div');
   wadahCakupan.style.display = 'flex';
   wadahCakupan.style.gap = '8px';
@@ -650,6 +650,7 @@ function renderLembar(wadah) {
   dari.className = 'studio-input';
   dari.id = 'guruMateriDari';
   dari.placeholder = 'Dari — mis. Buku 1 hal. 12';
+  dari.setAttribute('aria-label', 'Cakupan pembelajaran: dari');
   dari.value = p.materi_dari || '';
   dari.style.flex = '1';
   dari.style.minWidth = '180px';
@@ -658,6 +659,7 @@ function renderLembar(wadah) {
   sampai.className = 'studio-input';
   sampai.id = 'guruMateriSampai';
   sampai.placeholder = 'Sampai — mis. Buku 1 hal. 18';
+  sampai.setAttribute('aria-label', 'Cakupan pembelajaran: sampai');
   sampai.value = p.materi_sampai || '';
   sampai.style.flex = '1';
   sampai.style.minWidth = '180px';
@@ -681,6 +683,13 @@ function renderLembar(wadah) {
     'Catatan untuk kelas secara keseluruhan. Catatan per anak diisi di bawah.'));
   form.appendChild(barisEval);
   wadah.appendChild(form);
+
+  // Disalin ke STATE setiap kali diketik: "Tandai semua hadir" menggambar
+  // ulang lembar ini dari STATE, dan isian yang hanya hidup di DOM hilang
+  // lalu tersimpan kosong (26 Des 2026).
+  [[dari, 'materi_dari'], [sampai, 'materi_sampai'], [evaluasi, 'evaluasi']].forEach(([isian, kolom]) => {
+    isian.addEventListener('input', () => { p[kolom] = isian.value; });
+  });
 
   /* ----------------------------------------------------------- absensi --- */
   const kepalaAbsen = buatEl('div', 'studio-header-row');
@@ -727,6 +736,7 @@ function renderLembar(wadah) {
       sekunder.appendChild(buatEl('div', 'pengurus-label-kecil', 'Kehadiran'));
       const pilih = document.createElement('select');
       pilih.className = 'pengurus-select';
+      pilih.setAttribute('aria-label', `Kehadiran ${s.nama}`);
       STATUS.forEach((st) => {
         const opt = document.createElement('option');
         opt.value = st.nilai;
@@ -748,6 +758,7 @@ function renderLembar(wadah) {
       const catatan = document.createElement('input');
       catatan.className = 'studio-input';
       catatan.placeholder = 'Catatan (opsional)';
+      catatan.setAttribute('aria-label', `Catatan ${s.nama}`);
       catatan.value = nilai.catatan || '';
       catatan.style.minWidth = '0';
       catatan.addEventListener('input', () => {

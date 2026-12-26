@@ -16,6 +16,10 @@ materi dikonfirmasi Umi lebih dulu.**
 | **Santri** | Murid yang punya email sendiri | Mendaftar sendiri (**Daftar → Santri**, pilih jenjang), lalu disetujui Umi | Kurikulum |
 | **Wali** | Orang tua santri SD yang belum punya akun | Mendaftar sendiri (**Daftar → Wali**) atau didaftarkan Umi dari Panel | Dashboard Wali |
 
+Wali yang mendaftar sendiri dihubungkan ke anaknya oleh Umi di **Panel →
+Santri & Wali → Hubungkan wali** (jangan lewat formulir WA + PIN: itu membuat
+akun wali kedua).
+
 Semua akun masuk dengan **email + password** (Supabase Auth). Akun lama yang
 dulu memakai nomor WA + PIN diaktifkan sekali lewat **"Punya akun lama?
 Aktifkan di sini"** di layar masuk.
@@ -66,8 +70,8 @@ video/PPT/kuis/dokumen semuanya memakainya.
   membuka aplikasi berikutnya, atau keluar.
 
 **Batas yang jujur:** tangkapan layar dan rekaman layar tidak bisa dicegah
-100%. Yang dijamin: setiap salinan membawa identitas akun pembukanya, dan
-pembukaannya tercatat. Tautan PPT OneDrive (embed) tetap bisa dibuka siapa
+100%, dan salinannya tidak membawa identitas pembukanya. Yang ada hanya
+catatan siapa membuka materi apa dan kapan. Tautan PPT OneDrive (embed) tetap bisa dibuka siapa
 pun yang memegang tautannya — untuk materi rahasia, unggah sebagai PDF.
 
 ## Migrasi terkait (urut)
@@ -97,5 +101,3 @@ ditangguhkan → akses tertutup. Tidak ada data uji yang tertinggal.
 - **SMTP sendiri** (mis. Resend) supaya "Lupa password" dan email konfirmasi
   sampai ke guru/santri. Sampai itu ada, *Confirm email* dimatikan.
 - **Teks ketentuan final** dari Umi (versi 1 masih draf pengembang).
-- Akun uji **Pengurus Uji Coba** dan **Tester Pengurus** masih aktif sebagai
-  Super Admin — nonaktifkan dari Panel → Akun bila tidak dipakai lagi.
