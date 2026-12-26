@@ -1203,6 +1203,22 @@ function bidangPpt(pelajaran) {
 }
 
 /**
+ * Unggahan gagal: status tidak boleh tertinggal di "Mengunggah…", karena
+ * dibaca sebagai masih berjalan. Isian berkas dikosongkan supaya berkas yang
+ * sama bisa dipilih lagi. Galatnya diteruskan ke jalankan() untuk ditampilkan.
+ */
+function gagalUnggah(statusTeks, input, e, adaBerkasLama) {
+  statusTeks.textContent = adaBerkasLama
+    ? 'Gagal mengunggah. Berkas sebelumnya tetap dipakai.'
+    : 'Gagal mengunggah. Pilih berkasnya lagi.';
+  input.value = '';
+  if (/maximum allowed size|too large/i.test(e?.message || '')) {
+    throw new Error('Berkas terlalu besar untuk server. Kecilkan ukurannya, lalu coba lagi.');
+  }
+  throw e;
+}
+
+/**
  * Unggah video untuk satu pelajaran. Beda dari bidangMedia(): tersimpan
  * langsung begitu berkas dipilih (bukan menunggu tombol Simpan pelajaran),
  * karena video butuh baris pelajaran.id yang SUDAH ADA untuk path
@@ -1231,7 +1247,12 @@ function bidangVideo(pelajaran) {
       const file = input.files[0];
       if (!file) return;
       statusTeks.textContent = 'Mengunggah… (bisa beberapa menit untuk video)';
-      const path = await unggahVideoPelajaran(file, pelajaran.id);
+      let path;
+      try {
+        path = await unggahVideoPelajaran(file, pelajaran.id);
+      } catch (e) {
+        gagalUnggah(statusTeks, input, e, !!pelajaran.video_path);
+      }
       pelajaran.video_path = path;
       statusTeks.textContent = 'Berhasil diunggah';
       showToast('Video berhasil diunggah.');
@@ -1425,7 +1446,11 @@ function renderFormDokumen(body) {
       const file = inputFile.files[0];
       if (!file) return;
       statusTeks.textContent = 'Mengunggah…';
-      kotak.dataset.path = await unggahDokumenPdf(file, f.jenjang);
+      try {
+        kotak.dataset.path = await unggahDokumenPdf(file, f.jenjang);
+      } catch (e) {
+        gagalUnggah(statusTeks, inputFile, e, !!(kotak.dataset.path || kotak.dataset.url));
+      }
       statusTeks.textContent = 'Berhasil diunggah';
       showToast('PDF berhasil diunggah.');
     }, 'Gagal mengunggah PDF.'),
