@@ -106,7 +106,11 @@ export function putarMufrodat({ arab, latin, audioUrl, elementId }) {
       setTimeout(resolve, 1800);
     });
 
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     audio.play().catch(() => {
+      // Dipotong kata berikutnya sebelum sempat berbunyi: bukan kegagalan,
+      // jadi suara mesin tidak boleh ikut menumpuk rekaman yang baru.
+      if (audioAktif !== audio) { bersihkanSorotan(); return; }
       // Browser memblokir autoplay tanpa interaksi — jatuh ke TTS juga.
       bersihkanSorotan();
       speakArabic(arab, latin, elementId);

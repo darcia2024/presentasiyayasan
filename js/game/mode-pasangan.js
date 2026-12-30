@@ -1,21 +1,21 @@
 /**
- * Mode 1 — TAMBANG PASANGAN
+ * Mode 1 — KARTU PASANGAN
  *
- * Gali blok batu, temukan pasangan: kata Arab dan artinya. Terinspirasi
+ * Buka kartu, temukan pasangan: kata Arab dan artinya. Terinspirasi
  * permainan kartu-ingat (Quizlet Match, memory card). Tidak ada nyawa —
  * anak kecil tidak perlu "kalah" di sini; hanya jumlah langkah yang menentukan
  * bintang.
  */
 
 import { siapkanPasangan, cocok, bintangPasangan } from './logika.js';
-import { elemen, bilahMode } from './umum.js';
-import { urlTekstur, kanvasSprite } from './sprite.js';
+import { elemen, bilahMode, ledakan, mainkan, masuk } from './umum.js';
+import { kartun } from './kartun.js';
 
 const JUMLAH_PASANGAN = 6;
 const JEDA_SALAH_MS = 900;
 
-export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar }) {
-  const kartu = siapkanPasangan(kata, JUMLAH_PASANGAN);
+export function mulaiPasangan({ kata, pilih, poin, wadah, karakter, suara, selesai, keluar }) {
+  const kartu = siapkanPasangan(pilih(kata, JUMLAH_PASANGAN), JUMLAH_PASANGAN);
   const jumlahPasang = kartu.length / 2;
   let terbuka = null;
   let kunci = false;
@@ -26,33 +26,40 @@ export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar })
   let berhenti = false;
   const salah = new Set();
 
-  const { bilah, info } = bilahMode({ judul: 'Tambang Pasangan', onKeluar: keluar, denganNyawa: false });
+  const { bilah, info } = bilahMode({ judul: 'Kartu Pasangan', onKeluar: keluar, poin, denganNyawa: false });
   const waktu = elemen('span', { kelas: 'pg-info', teks: '0:00' });
   bilah.appendChild(waktu);
 
   const kolom = elemen('div', { kelas: 'pg-pasangan-grid' });
-  kolom.style.setProperty('--tekstur-batu', `url(${urlTekstur('batu')})`);
-  kolom.style.setProperty('--tekstur-bijih', `url(${urlTekstur('bijih')})`);
 
   const tombol = new Map();
   kartu.forEach((k, i) => {
     const b = elemen('button', {
-      kelas: `pg-blok pg-blok--${k.jenis}`,
-      atribut: { type: 'button', 'aria-label': `Blok tertutup nomor ${i + 1}` },
+      kelas: `pg-blok pg-blok--${k.jenis} pg-blok-warna-${i % 4}`,
+      atribut: { type: 'button', 'aria-label': `Kartu tertutup nomor ${i + 1}` },
     });
-    b.appendChild(elemen('span', { kelas: 'pg-blok-teks', teks: k.teks, atribut: k.jenis === 'arab' ? { lang: 'ar', dir: 'rtl' } : {} }));
+    // Dua muka yang saling membelakangi; isinya baru dibacakan lewat aria-label saat dibuka.
+    b.appendChild(elemen('span', { kelas: 'pg-blok-isi', atribut: { 'aria-hidden': 'true' } }, [
+      elemen('span', { kelas: 'pg-blok-muka' }, [kartun('bintang', 'pg-blok-tutup')]),
+      elemen('span', { kelas: 'pg-blok-muka pg-blok-balik' }, [
+        elemen('span', { kelas: 'pg-blok-teks', teks: k.teks, atribut: k.jenis === 'arab' ? { lang: 'ar', dir: 'rtl' } : {} }),
+      ]),
+    ]));
     b.addEventListener('click', () => gali(k, b));
     tombol.set(k.id, b);
     kolom.appendChild(b);
   });
 
+  const tokoh = kartun(karakter, 'pg-tokoh');
   const sapa = elemen('div', { kelas: 'pg-sapa' }, [
-    kanvasSprite(karakter, 4, 'pg-tokoh'),
-    elemen('p', { kelas: 'pg-gelembung', teks: 'Gali blok, cocokkan kata Arab dengan artinya!' }),
+    tokoh,
+    elemen('p', { kelas: 'pg-gelembung', teks: 'Buka kartu, cocokkan kata Arab dengan artinya!' }),
   ]);
   const gelembung = sapa.querySelector('.pg-gelembung');
 
+  poin.mulaiSoal();
   wadah.replaceChildren(bilah, sapa, kolom);
+  masuk(kolom.children, { jarak: 35 });
 
   function perbaruiInfo() {
     info.textContent = `${cocokSekarang}/${jumlahPasang} pasang · ${langkah} langkah`;
@@ -69,7 +76,7 @@ export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar })
   }
   function tutup(b, i) {
     b.classList.remove('terbuka');
-    b.setAttribute('aria-label', `Blok tertutup nomor ${i + 1}`);
+    b.setAttribute('aria-label', `Kartu tertutup nomor ${i + 1}`);
   }
 
   function gali(k, b) {
@@ -90,12 +97,25 @@ export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar })
       pertama.b.classList.add('cocok');
       b.classList.add('cocok');
       cocokSekarang++;
+      ledakan(b);
+      poin.benar(b, poin.bergilir || !salah.has(k.pasang));
+      mainkan(tokoh, 'is-lompat');
       suara.nada(784, 0.16, 0.07);
       gelembung.textContent = `${k.kata.arab} = ${k.kata.arti}. Bagus!`;
       perbaruiInfo();
       if (cocokSekarang === jumlahPasang) akhir();
+      else if (poin.bergilir) {
+        // Beri waktu poinnya terlihat di nama anak ini sebelum giliran berpindah.
+        kunci = true;
+        setTimeout(() => {
+          if (berhenti) return;
+          kunci = false;
+          poin.mulaiSoal();
+        }, 1500);
+      }
       return;
     }
+    poin.salah();
     salah.add(pertama.k.pasang);
     salah.add(k.pasang);
     kunci = true;
@@ -106,6 +126,7 @@ export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar })
       tutup(pertama.b, kartu.indexOf(pertama.k));
       tutup(b, kartu.indexOf(k));
       kunci = false;
+      poin.mulaiSoal();
     }, JEDA_SALAH_MS);
   }
 
@@ -118,7 +139,7 @@ export function mulaiPasangan({ kata, wadah, karakter, suara, selesai, keluar })
     suara.nada(988, 0.25, 0.08);
     setTimeout(() => {
       if (!berhenti) selesai({ bintang, ringkas, catatan: `${langkah} langkah untuk ${jumlahPasang} pasang.` });
-    }, 700);
+    }, 1300);
   }
 
   return {

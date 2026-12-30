@@ -15,6 +15,16 @@ function initAudio() {
   }
 }
 
+/**
+ * Satu AudioContext untuk seluruh halaman. Membuatnya bisa membekukan layar
+ * sampai satu dua detik, jadi halaman yang banyak bunyinya sebaiknya
+ * memanggil ini saat dimuat, bukan saat tombol pertama ditekan.
+ */
+export function konteksSuara() {
+  try { initAudio(); } catch (_) { /* perangkat tanpa Web Audio */ }
+  return audioCtx;
+}
+
 /** Bunyi pendek penanda aksi. Sengaja gagal diam-diam bila audio diblokir. */
 export function playTone(freq = 520, type = 'sine', duration = 0.15, gainVal = 0.08) {
   try {

@@ -1,7 +1,7 @@
 /* ==========================================================================
    PERISA AZHARIYAH — Ikon Phosphor (subset)
    DIHASILKAN OTOMATIS oleh tools/build-icons.js. Jangan disunting tangan.
-   Berisi 125 ikon dari 1530 yang tersedia.
+   Berisi 123 ikon dari 1530 yang tersedia.
    Menambah ikon di markup cukup dijalankan ulang lewat `npm run stamp`.
    ========================================================================== */
 
@@ -44,12 +44,10 @@
 .ph.ph-arrow-right:before { content: "\e06c"; }
 .ph.ph-arrows-clockwise:before { content: "\e094"; }
 .ph.ph-arrows-out:before { content: "\e0a2"; }
-.ph.ph-bell:before { content: "\e0ce"; }
 .ph.ph-bell-simple:before { content: "\e0d0"; }
 .ph.ph-book-open:before { content: "\e0e6"; }
 .ph.ph-book-open-text:before { content: "\e8f2"; }
 .ph.ph-book-open-user:before { content: "\ede0"; }
-.ph.ph-bookmark-simple:before { content: "\e0ea"; }
 .ph.ph-books:before { content: "\e758"; }
 .ph.ph-broadcast:before { content: "\e0f2"; }
 .ph.ph-calendar-check:before { content: "\e712"; }
@@ -113,10 +111,10 @@
 .ph.ph-lock:before { content: "\e2fa"; }
 .ph.ph-lock-key:before { content: "\e2fe"; }
 .ph.ph-magnifying-glass:before { content: "\e30c"; }
-.ph.ph-magnifying-glass-plus:before { content: "\e310"; }
 .ph.ph-medal:before { content: "\e320"; }
 .ph.ph-microphone:before { content: "\e326"; }
 .ph.ph-microsoft-powerpoint-logo:before { content: "\eace"; }
+.ph.ph-music-notes:before { content: "\e340"; }
 .ph.ph-note-pencil:before { content: "\e34c"; }
 .ph.ph-pause:before { content: "\e39e"; }
 .ph.ph-pause-circle:before { content: "\e3a0"; }

@@ -14,7 +14,7 @@ Menu **Studio Kurikulum** di sidebar (hanya terlihat untuk akun staff).
 2. **Buat Modul** — judul, tahap (1–4, urutan tangga belajar), kode singkat unik untuk jenjang itu.
 3. Di dalam modul, **tambah Pelajaran** — judul dan urutan tampil.
 4. Di dalam pelajaran, **tambah Mufrodat** (kosakata) satu per satu, atau **impor lewat CSV** (unduh dulu templatnya lewat tombol yang tersedia, isi di Excel/Sheets, unggah kembali) — jauh lebih cepat untuk banyak kosakata sekaligus.
-5. Untuk setiap mufrodat, unggah **gambar** dan **audio pelafalan** — **wajib untuk jenjang SD** sebelum modul boleh diterbitkan (anak kelas 1–3 belum lancar membaca, jadi butuh gambar+suara, bukan cuma teks).
+5. Untuk setiap mufrodat, unggah **gambar** — **wajib untuk jenjang SD** sebelum modul boleh diterbitkan (anak kelas 1–3 belum lancar membaca). **Audio pelafalan** opsional: kata tanpa rekaman diucapkan suara mesin, jadi rekaman guru tetap lebih baik.
 6. Kalau ada video pengantar pelajaran, unggah lewat bagian **Video** di pelajaran itu.
 7. Kalau ada dokumen silabus resmi (PDF), unggah lewat menu **Dokumen**.
 8. Ubah status modul dari **Draf** → **Ditinjau** → **Terbit**. **Santri baru bisa melihat begitu berstatus Terbit** — draf dan ditinjau hanya terlihat staff, aman untuk disiapkan pelan-pelan tanpa terburu-buru.

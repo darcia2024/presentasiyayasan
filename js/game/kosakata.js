@@ -14,11 +14,18 @@
  */
 
 import { muatSilabusTerbit, muatMufrodatPelajaran } from '../core/content-loader.js';
-import { rapikanKata } from './logika.js';
+import { hurufDasar, rapikanKata } from './logika.js';
 
 /** Mode Pasangan butuh 6 kata; di bawah ini permainan memakai paket dasar. */
 export const MINIMAL_KATA = 6;
 const MAKS_PELAJARAN_SEKALI_MUAT = 14;
+
+/**
+ * Suara bawaan: dibuat dengan ElevenLabs (model eleven_v4, suara "The Arabic
+ * Coach", 31 Des 2026), satu berkas per kata, dinamai dari cara bacanya.
+ * Ini suara buatan, bukan rekaman guru; rekaman Umi selalu didahulukan.
+ */
+export const FOLDER_SUARA = '/permainan-assets/suara';
 
 const PAKET_DASAR = [
   ['كِتَابٌ', 'kitabun', 'buku'],
@@ -41,9 +48,18 @@ const PAKET_DASAR = [
   ['كُرْسِيٌّ', 'kursiyyun', 'kursi'],
   ['شَجَرَةٌ', 'syajaratun', 'pohon'],
   ['وَرْدَةٌ', 'wardatun', 'bunga'],
-].map(([arab, latin, arti]) => ({ arab, latin, arti }));
+].map(([arab, latin, arti]) => ({ arab, latin, arti, audioUrl: `${FOLDER_SUARA}/${latin.replace(/[^a-z]/g, '')}.mp3` }));
 
-/** @returns {Array<{id:string, arab:string, arti:string, latin:string, audioUrl:null}>} */
+/**
+ * Kata Umi yang sama dengan kata dasar tetapi belum punya rekaman meminjam
+ * rekaman bawaan. Rekaman Umi sendiri tidak pernah diganti.
+ */
+export function lengkapiSuara(kata) {
+  const bawaan = new Map(PAKET_DASAR.map((k) => [hurufDasar(k.arab).join(''), k.audioUrl]));
+  return kata.map((k) => (k.audioUrl ? k : { ...k, audioUrl: bawaan.get(hurufDasar(k.arab).join('')) || null }));
+}
+
+/** @returns {Array<{id:string, arab:string, arti:string, latin:string, audioUrl:string}>} */
 export function paketDasar() {
   return rapikanKata(PAKET_DASAR);
 }
@@ -74,8 +90,8 @@ export async function muatKata(idPelajaran, semuaPelajaran) {
   const bagian = await Promise.all(sasaran.map((id) => muatMufrodatPelajaran(id).catch(() => null)));
   const asli = rapikanKata(bagian.flat().filter(Boolean));
 
-  if (asli.length >= MINIMAL_KATA) return { kata: asli, dasar: false };
+  if (asli.length >= MINIMAL_KATA) return { kata: lengkapiSuara(asli), dasar: false };
   // Kurang dari batas: kata asli tetap dipakai, dilengkapi paket dasar.
   const lengkap = rapikanKata([...asli, ...PAKET_DASAR]);
-  return { kata: lengkap, dasar: true };
+  return { kata: lengkapiSuara(lengkap), dasar: true };
 }

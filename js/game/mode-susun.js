@@ -7,11 +7,10 @@
  * kata yang sudah tersusun diucapkan lengkap dengan harakatnya.
  */
 
-import { kocok, bisaDisusun, siapkanSusun, hurufBenar, bintangDariNyawa } from './logika.js';
-import { elemen, bilahMode, gambarNyawa, tombolDengar } from './umum.js';
-import { kanvasSprite } from './sprite.js';
+import { bisaDisusun, siapkanSusun, hurufBenar, bintangDariNyawa } from './logika.js';
+import { elemen, bilahMode, gambarNyawa, tombolDengar, ledakan, mainkan, masuk } from './umum.js';
+import { kartun } from './kartun.js';
 
-const NYAWA_AWAL = 3;
 const JUMLAH_SOAL = 5;
 export const MINIMAL_SUSUN = 3;
 
@@ -20,23 +19,24 @@ export function jumlahKataSusun(kata) {
   return kata.filter((k) => bisaDisusun(k)).length;
 }
 
-export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
-  const layak = kocok(kata.filter((k) => bisaDisusun(k)));
+export function mulaiSusun({ kata, pilih, poin, nyawaAwal, wadah, karakter, suara, selesai, keluar }) {
+  const layak = pilih(kata.filter((k) => bisaDisusun(k)), kata.length);
   const soalSemua = layak.slice(0, JUMLAH_SOAL).map((k) => siapkanSusun(k));
   let nomor = 0;
-  let nyawa = NYAWA_AWAL;
+  let nyawa = nyawaAwal;
   let tersusun = 0;
   let berhenti = false;
   let kunci = false;
   const ringkas = [];
   let salahDiKata = false;
 
-  const { bilah, info, nyawa: wadahNyawa } = bilahMode({ judul: 'Susun Menara Kata', onKeluar: keluar });
+  const { bilah, info, nyawa: wadahNyawa } = bilahMode({ judul: 'Susun Menara Kata', onKeluar: keluar, poin });
   const arti = elemen('p', { kelas: 'pg-arti' });
   const latin = elemen('p', { kelas: 'pg-latin-petunjuk' });
   const tombolLatin = elemen('button', { kelas: 'pg-btn pg-btn--kecil', atribut: { type: 'button' } }, ['Lihat cara baca']);
+  const tokoh = kartun(karakter, 'pg-tokoh');
   const kolomAtas = elemen('div', { kelas: 'pg-susun-atas' }, [
-    kanvasSprite(karakter, 4, 'pg-tokoh'),
+    tokoh,
     elemen('div', {}, [elemen('p', { kelas: 'pg-petunjuk', teks: 'Susun kata Arab untuk arti ini:' }), arti, latin]),
   ]);
   const menara = elemen('div', { kelas: 'pg-menara', atribut: { dir: 'rtl', 'aria-label': 'Kata yang sedang disusun' } });
@@ -57,11 +57,12 @@ export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
 
   function perbaruiAtas() {
     info.textContent = `Kata ${nomor + 1}/${soalSemua.length}`;
-    gambarNyawa(wadahNyawa, nyawa, NYAWA_AWAL);
+    gambarNyawa(wadahNyawa, nyawa, nyawaAwal);
   }
 
   function muatSoal() {
     const s = soalSemua[nomor];
+    poin.mulaiSoal();
     tersusun = 0;
     kunci = false;
     salahDiKata = false;
@@ -81,6 +82,7 @@ export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
       b.addEventListener('click', () => tekan(u, b));
       ubinWadah.appendChild(b);
     });
+    masuk(ubinWadah.children);
     perbaruiAtas();
   }
 
@@ -101,6 +103,7 @@ export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
     b.classList.add('salah');
     setTimeout(() => b.classList.remove('salah'), 400);
     salahDiKata = true;
+    poin.salah();
     nyawa--;
     suara.nada(250, 0.18, 0.06);
     perbaruiAtas();
@@ -116,6 +119,9 @@ export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
     ringkas.push({ kata: s.kata, benar: !salahDiKata });
     hasilKata.textContent = s.kata.arab;
     menara.classList.add('selesai');
+    ledakan(menara);
+    poin.benar(menara, !salahDiKata);
+    mainkan(tokoh, 'is-lompat');
     suara.nada(880, 0.2, 0.08);
     suara.ucap(s.kata);
     lanjut.textContent = nomor === soalSemua.length - 1 ? 'Selesai' : 'Lanjut';
@@ -138,11 +144,11 @@ export function mulaiSusun({ kata, wadah, karakter, suara, selesai, keluar }) {
     if (berhenti) return;
     // Nyawa habis di tengah kata: kata itu dicatat belum bisa.
     if (nyawa <= 0 && ringkas.length <= nomor) ringkas.push({ kata: soalSemua[nomor].kata, benar: false });
-    const bintang = bintangDariNyawa(nyawa, NYAWA_AWAL);
+    const bintang = bintangDariNyawa(nyawa, nyawaAwal);
     selesai({
       bintang,
       ringkas,
-      catatan: nyawa <= 0 ? 'Nyawa habis. Coba lagi, ya!' : `Sisa nyawa ${nyawa} dari ${NYAWA_AWAL}.`,
+      catatan: nyawa <= 0 ? 'Nyawa habis. Coba lagi, ya!' : `Sisa nyawa ${nyawa} dari ${nyawaAwal}.`,
     });
   }
 

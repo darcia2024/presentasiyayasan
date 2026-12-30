@@ -120,7 +120,7 @@ export function buatCsv(header, barisData) {
 export function templatCsvMufrodat() {
   return (
     'arab,latin,arti,contoh_kalimat\n' +
-    'اَلْمَكْتَبَةُ,Al-Maktabatu,Perpustakaan,اَلْمَكْتَبَةُ كَبِيْرَةٌ\n' +
-    'اَلْقَلَمُ,Al-Qalamu,Pena,هٰذَا قَلَمٌ\n'
+    'اَلْمَكْتَبَةُ,Al-Maktabatu,Perpustakaan,اَلْمَكْتَبَةُ كَبِيْرَةٌ = Perpustakaan itu besar\n' +
+    'اَلْقَلَمُ,Al-Qalamu,Pena,هٰذَا قَلَمٌ = Ini pena\n'
   );
 }

@@ -49,7 +49,7 @@ const CSP = (() => {
 const AKHIRAN_AKAR = new Set(['.html', '.css', '.js', '.png', '.svg', '.ico', '.webmanifest']);
 const KECUALI_AKAR = new Set(['server.js']);
 const BERKAS_AKAR_TAMBAHAN = new Set(['robots.txt']);
-const FOLDER = new Set(['js', 'icons', 'vendor', 'pitch-assets', 'tutorial-assets', 'presentasi-assets']);
+const FOLDER = new Set(['js', 'icons', 'vendor', 'pitch-assets', 'tutorial-assets', 'presentasi-assets', 'permainan-assets']);
 
 /** @returns {string|null} path absolut berkas yang boleh disajikan, atau null. */
 function berkasYangBoleh(pathname) {
@@ -90,6 +90,7 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff'
 };

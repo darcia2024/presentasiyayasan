@@ -606,8 +606,9 @@ export async function unggahDokumenPdf(file, jenjang) {
 /* -------------------------------------------------------- VALIDASI TERBIT */
 
 /**
- * Untuk jenjang SD, setiap mufrodat di modul ini wajib punya gambar DAN
- * audio sebelum boleh berstatus terbit — konsekuensi pilot SD (lihat
+ * Untuk jenjang SD, setiap mufrodat di modul ini wajib punya gambar sebelum
+ * boleh berstatus terbit. Audio opsional sejak 31 Des 2026: kata tanpa
+ * rekaman diucapkan suara bawaan atau suara mesin. Konsekuensi pilot SD (lihat
  * memori proyek perisa-konsekuensi-pilot-sd): anak kelas 1-3 belum lancar
  * membaca, tidak bisa diandalkan hanya lewat teks.
  *
@@ -633,12 +634,8 @@ export async function validasiSiapTerbit(modul, seluruhPelajaran, seluruhMufroda
     }
     if (modul.jenjang === 'sd') {
       daftarM.forEach((m) => {
-        if (!m.gambar_url || !m.audio_url) {
-          masalah.push(
-            `"${m.arab || m.latin}" di pelajaran "${pelajaran.judul}" belum punya ${
-              !m.gambar_url && !m.audio_url ? 'gambar maupun audio' : !m.gambar_url ? 'gambar' : 'audio'
-            } (wajib untuk jenjang SD).`,
-          );
+        if (!m.gambar_url) {
+          masalah.push(`"${m.arab || m.latin}" di pelajaran "${pelajaran.judul}" belum punya gambar (wajib untuk jenjang SD).`);
         }
       });
     }

@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-aa926682';
+const SW_VERSION   = 'perisa-v1.1.0-47cc42ae';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -241,6 +241,10 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+
+  /* Rekaman suara: biarkan peramban. Pemutar audio meminta sepotong-sepotong
+     (Range), dan jawaban utuh dari cache membuat Safari menolak memutarnya. */
+  if (url.pathname.endsWith('.mp3')) return;
 
   /* 2. API yayasan -> network-first */
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {

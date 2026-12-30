@@ -40,6 +40,7 @@ import {
   validasiSiapTerbit,
 } from '../core/curriculum-client.js';
 import { uraikanCsvMufrodat, templatCsvMufrodat } from '../core/csv.js';
+import { pisahContoh, gabungContoh } from '../core/contoh-kalimat.js';
 import { playTone, showToast } from '../core/feedback.js';
 import { jenjangAktif } from './fase.js';
 import { bukaPemutarPpt } from './ppt-player.js';
@@ -650,7 +651,7 @@ function renderDaftarMufrodat(body) {
 
   if (STATE.modulAktif?.jenjang === 'sd') {
     body.appendChild(
-      buatEl('p', 'studio-note', 'Jenjang SD: setiap mufrodat wajib punya gambar dan audio sebelum modul bisa diterbitkan.'),
+      buatEl('p', 'studio-note', 'Jenjang SD: setiap mufrodat wajib punya gambar sebelum modul bisa diterbitkan. Audio boleh dikosongkan.'),
     );
   }
 
@@ -703,10 +704,13 @@ function renderFormMufrodat(body) {
   form.appendChild(labelInput('Kata Arab (berharakat)', 'studioMufrodatArab', f.arab, 'contoh: اَلْمَكْتَبَةُ'));
   form.appendChild(labelInput('Latin', 'studioMufrodatLatin', f.latin, 'contoh: Al-Maktabatu'));
   form.appendChild(labelInput('Arti', 'studioMufrodatArti', f.arti, 'contoh: Perpustakaan'));
-  form.appendChild(labelInput('Contoh Kalimat (opsional)', 'studioMufrodatContoh', f.contoh_kalimat, ''));
+  const contoh = pisahContoh(f.contoh_kalimat);
+  form.appendChild(labelInput('Contoh Kalimat Arab (opsional)', 'studioMufrodatContoh', contoh.arab, 'contoh: هٰذِهِ مَكْتَبَةٌ كَبِيْرَةٌ'));
+  form.appendChild(labelInput('Arti Kalimat', 'studioMufrodatContohArti', contoh.arti, 'contoh: Ini perpustakaan besar'));
+  form.appendChild(buatEl('p', 'studio-note', 'Kalimat yang ada artinya jadi soal di permainan Susun Kalimat. Panjangnya 2 sampai 6 kata.'));
 
   form.appendChild(bidangMedia('Gambar', 'studioMufrodatGambar', f.gambar_url, 'gambar', 'image/jpeg,image/png,image/webp'));
-  form.appendChild(bidangMedia('Audio', 'studioMufrodatAudio', f.audio_url, 'audio', 'audio/mpeg,audio/mp4,audio/ogg,audio/wav'));
+  form.appendChild(bidangMedia('Audio (opsional)', 'studioMufrodatAudio', f.audio_url, 'audio', 'audio/mpeg,audio/mp4,audio/ogg,audio/wav'));
 
   const tombolBaris = buatEl('div', 'studio-form-actions');
   const btnSimpan = buatEl('button', 'studio-btn-primary', 'Simpan');
@@ -720,15 +724,20 @@ function renderFormMufrodat(body) {
         showToast('Kata Arab, latin, dan arti wajib diisi.');
         return;
       }
+      if ($('studioMufrodatContohArti').value.trim() && !$('studioMufrodatContoh').value.trim()) {
+        showToast('Arti kalimat sudah diisi, tapi kalimat Arabnya masih kosong.');
+        return;
+      }
       await simpanMufrodat({
         id: f.id,
         pelajaran_id: f.pelajaran_id,
         arab,
         latin,
         arti,
-        contoh_kalimat: $('studioMufrodatContoh').value.trim(),
+        contoh_kalimat: gabungContoh($('studioMufrodatContoh').value, $('studioMufrodatContohArti').value),
         gambar_url: $('studioMufrodatGambar').dataset.url || null,
         audio_url: $('studioMufrodatAudio').dataset.url || null,
+        urutan: f.urutan,
       });
       showToast('Mufrodat disimpan.');
       playTone(560, 'sine', 0.1, 0.06);
@@ -1280,7 +1289,7 @@ function renderImporCsv(body) {
     buatEl(
       'p',
       'studio-step-desc',
-      'Berkas CSV dengan kolom arab, latin, arti, contoh_kalimat (opsional). Baris pertama harus header.',
+      'Berkas CSV dengan kolom arab, latin, arti, contoh_kalimat (opsional, tulis: kalimat Arab = artinya). Baris pertama harus header.',
     ),
   );
 
