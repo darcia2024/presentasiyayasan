@@ -215,16 +215,22 @@
         <button type="button" class="auth-tautan" data-langkah="authStepMasuk">Kembali ke halaman masuk</button>
       </div>
 
-      <!-- Password baru (dibuka dari tautan email lupa password) -->
+      <!-- Password baru (dibuka dari tautan email atau link pengurus) -->
       <div class="auth-step" id="authStepPasswordBaru" style="display:none;">
         <h2 class="auth-step-title">Buat Password Baru</h2>
         <label class="auth-label" for="authPwBaru">Password baru</label>
-        <input type="password" id="authPwBaru" class="auth-input" autocomplete="new-password">
+        <div class="auth-pin-wrap">
+          <input type="password" id="authPwBaru" class="auth-input auth-input-sandi" autocomplete="new-password">
+          <button type="button" class="auth-pin-lihat" data-lihat="authPwBaru" aria-label="Tampilkan password" title="Tampilkan password">
+            <i class="ph ph-eye"></i>
+          </button>
+        </div>
         <p class="auth-hint">Minimal 8 karakter, berisi huruf dan angka.</p>
         <label class="auth-label" for="authPwBaruUlang" style="margin-top: 8px;">Ulangi password baru</label>
         <input type="password" id="authPwBaruUlang" class="auth-input" autocomplete="new-password">
         <div class="auth-error" id="authPwBaruError" style="display:none;"></div>
         <button type="button" class="auth-btn-primary" id="authPwBaruSubmit">Simpan Password</button>
+        <button type="button" class="auth-tautan" data-langkah="authStepMasuk">Kembali ke halaman masuk</button>
       </div>
 
       <!-- Status: pendaftaran terkirim, menunggu, ditolak, ditangguhkan -->

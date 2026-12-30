@@ -24,6 +24,21 @@ Semua akun masuk dengan **email + password** (Supabase Auth). Akun lama yang
 dulu memakai nomor WA + PIN diaktifkan sekali lewat **"Punya akun lama?
 Aktifkan di sini"** di layar masuk.
 
+## Link ganti password (tanpa email)
+
+Pemilik akun membuat password sendiri lewat link yang dikirim pengembang
+di WhatsApp. Pengembang tidak perlu tahu passwordnya.
+
+```bash
+node tools/buat-link-password.js nama@email.com
+```
+
+Kirim link yang muncul **langsung ke orangnya**, jangan ke grup: siapa pun yang
+memegangnya bisa mengganti password akun itu. Link hanya bisa dipakai sekali
+dan punya batas waktu (Supabase → Authentication → Email → *Email OTP
+Expiration*). Membuka link saja, termasuk oleh pratinjau WhatsApp, tidak
+menghanguskannya; link baru terpakai saat **Simpan Password** ditekan.
+
 ## Status akun
 
 `menunggu` → (Umi) `aktif` / `ditolak`; `aktif` → `ditangguhkan` / `nonaktif`;

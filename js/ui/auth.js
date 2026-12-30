@@ -11,6 +11,8 @@
  *   Aktivasi: akun lama membuktikan diri sekali dengan WA + PIN
  *             (Edge Function aktivasi-akun-lama), lalu langsung masuk.
  *   Lupa    : resetPasswordForEmail -> tautan email -> Buat Password Baru.
+ *             Atau link dari pengurus (tools/buat-link-password.js) -> layar
+ *             yang sama, tanpa email.
  *
  * Catatan lama (sebelum akun individual):
  *
@@ -47,6 +49,7 @@ import {
 } from './jenjang.js';
 import { jenjangUntukSesiStaff } from '../core/guru-client.js';
 import { escapeHtml } from '../core/html.js';
+import { bacaTokenPassword } from '../core/link-password.js';
 import { BOLEH_MODE_PENGEMBANGAN } from '../config.js';
 import { terapkanKunciFase, fiturTerkunci, jenjangAktif } from './fase.js';
 import { periksaKetentuan } from './gerbang-ketentuan.js';
@@ -96,6 +99,7 @@ function terjemahkanGalatAuth(error) {
   if (/already registered|already been registered|user already exists/i.test(pesan)) return 'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lupa password".';
   if (/rate limit|too many/i.test(pesan)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
   if (/banned/i.test(pesan)) return 'Akun ini sedang ditangguhkan. Hubungi pengurus yayasan.';
+  if (/different from the old/i.test(pesan)) return 'Password ini sama dengan yang lama. Pakai password yang berbeda.';
   if (/password should be|weak password/i.test(pesan)) return 'Password terlalu lemah. Pakai minimal 8 karakter dengan huruf dan angka.';
   if (/failed to fetch|network/i.test(pesan)) return 'Server PERISA sedang tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.';
   return pesan || 'Terjadi kesalahan. Coba lagi.';
@@ -518,6 +522,15 @@ async function kirimTautanLupa() {
   }
 }
 
+// Token dari link pengurus. Baru ditukar jadi sesi saat password disimpan:
+// membuka link saja tidak menghanguskannya.
+let tokenPassword = '';
+
+function lupakanTokenPassword() {
+  tokenPassword = '';
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 async function simpanPasswordBaru() {
   const pw = $('authPwBaru')?.value || '';
   const ulang = $('authPwBaruUlang')?.value || '';
@@ -527,7 +540,25 @@ async function simpanPasswordBaru() {
 
   setMemuat('authPwBaruSubmit', true, 'Simpan Password');
   try {
+    // Sesi PIN lama memakai klien yang tidak menyimpan sesi Supabase Auth.
+    if (tokenPassword && bacaSesi() && bacaSesi().mode !== 'auth') {
+      keluar();
+      segarkanKlien();
+    }
     const client = getSupabaseClient();
+    if (tokenPassword) {
+      const { error: galatLink } = await client.auth.verifyOtp({ type: 'recovery', token_hash: tokenPassword });
+      if (galatLink) {
+        if (!/expired|invalid|not found/i.test(galatLink.message || '')) {
+          return setError('authPwBaruError', terjemahkanGalatAuth(galatLink));
+        }
+        // Token SENGAJA tetap dipegang: kalau dilupakan, tekan Simpan sekali lagi
+        // akan mengganti password akun lain yang sedang masuk di perangkat ini.
+        history.replaceState(null, '', location.pathname + location.search);
+        return setError('authPwBaruError', 'Link ini sudah dipakai atau kedaluwarsa. Minta link baru ke pengurus, lalu buka link yang baru.');
+      }
+      lupakanTokenPassword();
+    }
     const { data, error } = await client.auth.updateUser({ password: pw });
     if (error) return setError('authPwBaruError', terjemahkanGalatAuth(error));
     ['authPwBaru', 'authPwBaruUlang'].forEach((id) => { if ($(id)) $(id).value = ''; });
@@ -904,7 +935,12 @@ export function initAuthGate() {
   // langsung membersihkan hash itu begitu ia membacanya.
   const hash = location.hash || '';
   const dariEmailDaftar = /type=signup/.test(hash);
-  const dariEmailPulih = /type=recovery/.test(hash);
+  tokenPassword = bacaTokenPassword(hash);
+  const dariEmailPulih = Boolean(tokenPassword) || /type=recovery/.test(hash);
+  // Link dibuka di tab yang sudah memuat aplikasi: hanya hash yang berubah.
+  window.addEventListener('hashchange', () => {
+    if (bacaTokenPassword(location.hash)) location.reload();
+  });
   pantauSesiAuth(dariEmailDaftar, dariEmailPulih);
 
   const sesi = bacaSesi();
@@ -951,6 +987,7 @@ function pasangGerbang() {
   gate.querySelectorAll('[data-langkah]').forEach((tombol) => {
     tombol.addEventListener('click', () => {
       const tujuan = tombol.dataset.langkah;
+      if (tokenPassword) lupakanTokenPassword(); // linknya sendiri tetap berlaku
       if (tujuan === 'authStepDaftar') muatKetentuan();
       tampilkanLangkah(tujuan);
     });

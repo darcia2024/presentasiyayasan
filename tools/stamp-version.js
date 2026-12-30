@@ -167,6 +167,7 @@ const SHELL_ASSETS = [
      SENGAJA TIDAK di sini — dimuat dinamis hanya untuk staff pengurus,
      lihat vendor/jspdf/README.md. */
   '/js/core/html.js',
+  '/js/core/link-password.js',
   '/js/core/script-loader.js',
   '/js/core/phone.js',
   '/js/core/pengurus-client.js',

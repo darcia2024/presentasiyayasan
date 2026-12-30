@@ -8,7 +8,7 @@
      • Endpoint /api/*               -> network-first + fallback cache terakhir
    ========================================================================== */
 
-const SW_VERSION   = 'perisa-v1.1.0-47cc42ae';
+const SW_VERSION   = 'perisa-v1.1.0-b4b2fc44';
 const SHELL_CACHE  = `${SW_VERSION}-shell`;
 const ASSET_CACHE  = `${SW_VERSION}-assets`;
 const CDN_CACHE    = `${SW_VERSION}-cdn`;
@@ -63,6 +63,7 @@ const SHELL_ASSETS = [
   '/js/core/wali-client.js',
   '/js/ui/wali-dashboard.js',
   '/js/core/html.js',
+  '/js/core/link-password.js',
   '/js/core/script-loader.js',
   '/js/core/phone.js',
   '/js/core/pengurus-client.js',
